@@ -1,0 +1,1610 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12100D">
+<title>หารค่าข้าว — แยกบิลตามที่กินจริง</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@400;500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#12100D}
+
+.app{
+  --bg:#12100D; --slip:#1A1713; --card:#1A1713; --raised:#232019;
+  --line:#332D24; --line-soft:#282219;
+  --ink:#EFE7DA; --mute:#9C9184; --faint:#6E6559;
+  --brass:#E8B04B; --jade:#6FB3A0; --chili:#D2705E;
+  --r:14px;
+  min-height:100vh; background:var(--bg); color:var(--ink);
+  font-family:'IBM Plex Sans Thai',system-ui,-apple-system,sans-serif;
+  font-size:15px; line-height:1.55; padding-bottom:88px;
+  -webkit-font-smoothing:antialiased;
+}
+.app button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;padding:0}
+.app input,.app textarea{font-family:inherit;font-size:15px}
+.app h2{font-family:'Bai Jamjuree',sans-serif;font-size:15px;font-weight:600;margin:0;letter-spacing:.01em;display:flex;align-items:center;gap:7px}
+.app svg{flex:none}
+.num,.mono{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+
+/* topbar */
+.topbar{position:sticky;top:0;z-index:30;background:rgba(18,16,13,.9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line-soft)}
+.topbar-in{max-width:1180px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-mark{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(150deg,#E8B04B,#B9822C);color:#241B08;font-family:'Bai Jamjuree';font-weight:700;font-size:18px}
+.brand-txt{display:flex;flex-direction:column;line-height:1.15}
+.brand-name{font-family:'Bai Jamjuree';font-weight:600;font-size:16px;letter-spacing:.01em}
+.brand-sub{font-size:11.5px;color:var(--faint)}
+.topbar-act{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;row-gap:6px}
+.savenote{font-size:11.5px;color:var(--faint);margin-right:4px}
+.langseg{display:inline-flex;flex:0 0 auto;white-space:nowrap;background:var(--raised);border:1px solid var(--line);border-radius:9px;padding:2px;gap:2px;margin-left:2px}
+.langseg button{flex:0 0 auto;font-size:12px;padding:6px 10px;border-radius:7px;color:var(--mute);font-family:'Bai Jamjuree';font-weight:500;transition:.15s;white-space:nowrap}
+.langseg button.on{background:#33291A;color:var(--brass)}
+
+/* buttons */
+.primary{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:var(--brass);color:#241B08;font-weight:600;font-size:14px;padding:10px 15px;border-radius:10px;transition:filter .15s,transform .1s;white-space:nowrap}
+.primary:hover{filter:brightness(1.08)}
+.primary:active{transform:translateY(1px)}
+.primary[disabled]{opacity:.35;cursor:not-allowed}
+.ghost{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:13px;color:var(--mute);padding:8px 11px;border-radius:9px;border:1px solid var(--line);transition:.15s}
+.ghost:hover{color:var(--ink);border-color:#463D30;background:var(--raised)}
+.ghost[disabled]{opacity:.35;cursor:not-allowed}
+.wide{width:100%}
+.iconbtn{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;color:var(--faint);transition:.15s;flex:none}
+.iconbtn:hover{background:var(--raised);color:var(--ink)}
+.iconbtn.danger:hover{color:var(--chili);background:#2A1B18}
+.dashed{width:100%;display:flex;align-items:center;justify-content:center;gap:7px;padding:12px;border:1px dashed var(--line);border-radius:11px;color:var(--mute);font-size:14px;transition:.15s}
+.dashed:hover{border-color:var(--brass);color:var(--brass)}
+
+/* tabs */
+.tabs{display:flex;gap:6px;padding:12px 16px 0;max-width:1180px;margin:0 auto}
+.tab{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:10px;border-radius:10px;border:1px solid var(--line);font-size:14px;color:var(--mute);font-family:'Bai Jamjuree';font-weight:500}
+.tab.on{background:var(--raised);color:var(--ink);border-color:#4A4033}
+.tab-badge{font-size:11px;background:var(--brass);color:#241B08;border-radius:20px;padding:0 6px;font-weight:600}
+
+/* layout */
+.layout{max-width:1180px;margin:0 auto;padding:14px 16px 24px;display:grid;gap:16px}
+.col-main{display:flex;flex-direction:column;gap:14px;min-width:0}
+.col-slip{min-width:0}
+
+.billname{width:100%;background:transparent;border:none;outline:none;color:var(--ink);font-family:'Bai Jamjuree';font-weight:600;font-size:26px;letter-spacing:-.01em;padding:2px 0 6px;border-bottom:1px solid var(--line-soft)}
+.billname::placeholder{color:#4E463A}
+.billname:focus{border-bottom-color:var(--brass)}
+
+.card{background:var(--card);border:1px solid var(--line-soft);border-radius:var(--r);padding:16px}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px}
+.count{font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:var(--faint);font-variant-numeric:tabular-nums}
+.hint{margin:11px 0 0;font-size:13px;color:var(--faint)}
+
+/* inputs */
+.inp{width:100%;background:var(--raised);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--ink);outline:none;transition:.15s}
+.inp::placeholder{color:#5C5346}
+.inp:focus{border-color:var(--brass);background:#26221A}
+.inp.num{text-align:right}
+.addrow{display:flex;gap:8px;align-items:stretch}
+.addrow .inp{flex:1;min-width:0}
+
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips:not(:empty){margin-bottom:13px}
+.chip{display:inline-flex;align-items:center;gap:7px;background:var(--raised);border:1px solid var(--line);border-radius:22px;padding:4px 6px 4px 5px}
+.dot{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:10.5px;font-weight:600;color:#1A1509;flex:none;font-family:'Bai Jamjuree'}
+.dot.sm{width:22px;height:22px;font-size:10px}
+.chip-name{display:inline-flex;align-items:center;gap:5px;font-size:14px;padding:0 2px}
+.chip-name svg{opacity:0;transition:.15s}
+.chip-name:hover svg{opacity:.55}
+.chip-inp{width:88px;background:transparent;border:none;outline:none;color:var(--ink);border-bottom:1px solid var(--brass);padding:0 2px}
+.chip-x{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;color:var(--faint)}
+.chip-x:hover{background:#33231F;color:var(--chili)}
+
+/* empty */
+.empty{text-align:center;padding:22px 12px;display:flex;flex-direction:column;align-items:center;gap:5px}
+.empty p{margin:0;font-family:'Bai Jamjuree';font-weight:600;font-size:15px}
+.empty span{font-size:13px;color:var(--faint);max-width:280px}
+.empty .primary{margin-top:9px}
+.warn-s{font-size:12px;color:#C79A4E;margin-top:6px}
+.warn-t{color:#C79A4E}
+
+/* item */
+.items{display:flex;flex-direction:column;gap:10px;margin-bottom:11px}
+.item{background:var(--raised);border:1px solid var(--line-soft);border-radius:12px;padding:12px}
+.item-top{display:flex;align-items:center;gap:9px}
+.item-no{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--faint);flex:none;padding-top:1px}
+.item-name{background:transparent;border:none;border-bottom:1px solid transparent;border-radius:0;padding:6px 0;font-family:'Bai Jamjuree';font-weight:500;font-size:15px}
+.item-name:focus{background:transparent;border-bottom-color:var(--brass)}
+.item-mid{display:flex;gap:10px;align-items:flex-end;margin:9px 0 12px;padding-left:23px}
+.mini{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}
+.mini>span{font-size:11px;color:var(--faint);letter-spacing:.02em}
+.mini.right{flex:0 0 auto;text-align:right;align-items:flex-end}
+.item-total{font-family:'IBM Plex Mono',monospace;font-size:16px;font-weight:500;color:var(--brass);font-variant-numeric:tabular-nums;padding:9px 0}
+
+.item-share{border-top:1px dashed var(--line);padding-top:11px}
+.share-l{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--faint);margin-bottom:8px;flex-wrap:wrap}
+.allbtn{font-size:11.5px;padding:2px 9px;border-radius:20px;border:1px solid var(--line);color:var(--mute)}
+.allbtn.on{border-color:var(--brass);color:var(--brass);background:#2B2313}
+.perhead{margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--mute)}
+.share-chips{display:flex;flex-wrap:wrap;gap:6px}
+.sc{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:5px 11px 5px 8px;border-radius:20px;border:1px solid var(--line);color:var(--mute);background:#1D1A15;transition:.15s}
+.sc:hover{border-color:#4A4033}
+.sc-dot{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--faint);flex:none;transition:.15s}
+.sc.on{font-weight:500}
+
+/* fields */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field-l{font-size:12px;color:var(--mute);display:flex;align-items:center;gap:4px}
+.field-l em{font-style:normal;color:var(--faint);font-family:'IBM Plex Mono',monospace;font-size:11px}
+.unitwrap{display:flex;gap:6px}
+.unitwrap .inp{flex:1;min-width:0}
+
+.opt{margin-top:14px}
+.opt:empty{margin-top:0}
+.opt-label{display:block;font-size:12px;color:var(--mute);margin-bottom:7px}
+.seg{display:inline-flex;background:var(--raised);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px;flex-wrap:wrap}
+.seg button{font-size:13px;padding:6px 13px;border-radius:8px;color:var(--mute);transition:.15s;white-space:nowrap}
+.seg button.on{background:#33291A;color:var(--brass);font-weight:500}
+.seg.small button{padding:8px 11px;font-size:14px}
+.payers{display:flex;flex-wrap:wrap;gap:6px}
+.payer{font-size:13px;padding:6px 13px;border-radius:20px;border:1px solid var(--line);color:var(--mute)}
+.payer.on{background:#231F17;font-weight:500}
+
+.foot-note{font-size:12px;color:var(--faint);line-height:1.7;padding:0 4px}
+
+/* slip */
+.slip-sticky{position:relative}
+.slip{position:relative;background:var(--slip);border:1px solid var(--line-soft);border-radius:4px;padding:24px 18px 20px}
+.slip-top,.slip-bottom{position:absolute;left:0;right:0;height:9px;background-image:radial-gradient(circle at 7px 0,var(--bg) 5.5px,transparent 6px);background-size:14px 9px;background-repeat:repeat-x}
+.slip-top{top:-1px}
+.slip-bottom{bottom:-1px;transform:rotate(180deg)}
+.slip-head{text-align:center;margin-bottom:15px}
+.slip-title{font-family:'Bai Jamjuree';font-weight:600;font-size:17px;letter-spacing:.02em}
+.slip-meta{font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--faint);margin-top:3px}
+.slip-total{display:flex;flex-direction:column;align-items:center;gap:2px;padding:13px;background:#211D16;border-radius:10px}
+.slip-total span{font-size:11.5px;color:var(--mute);letter-spacing:.04em}
+.slip-total strong{font-family:'IBM Plex Mono',monospace;font-size:30px;font-weight:600;color:var(--brass);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.rule{height:1px;background:var(--line);margin:15px 0}
+.rule.dash{background:none;height:0;border-top:1px dashed var(--line)}
+.slip-rows{display:flex;flex-direction:column;gap:7px}
+.srow{display:flex;align-items:baseline;gap:6px;font-size:13px;color:var(--mute)}
+.srow i{flex:1;border-bottom:1px dotted #3A3227;transform:translateY(-3px)}
+.srow b{font-family:'IBM Plex Mono',monospace;font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums;font-size:13px}
+.good{color:var(--jade)}
+
+.slip-label{font-size:11.5px;color:var(--faint);letter-spacing:.06em;margin-bottom:9px}
+.slip-people{display:flex;flex-direction:column;gap:3px}
+.pl{border-radius:9px;transition:background .15s}
+.pl.open{background:#211D16}
+.pl-head{width:100%;display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:9px}
+.pl-head:hover{background:#211D16}
+.pl-headbtn{flex:1;min-width:0;display:flex;align-items:center;gap:9px;text-align:left;background:none;border:none;color:inherit;padding:0}
+.pl-name{font-size:14px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.tagpay{font-style:normal;font-size:10px;color:var(--jade);border:1px solid #33564C;border-radius:20px;padding:0 6px;line-height:15px}
+.leader{flex:1;border-bottom:1px dotted #3A3227;transform:translateY(-3px);min-width:14px}
+.pl-amt{font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.pl-head svg{color:var(--faint)}
+.pl-body{padding:2px 10px 12px 41px;display:flex;flex-direction:column;gap:6px}
+.pl-row{display:flex;align-items:baseline;gap:6px;font-size:12.5px;color:var(--mute)}
+.pl-row em{font-style:normal;color:var(--faint);font-family:'IBM Plex Mono',monospace;font-size:11px}
+.pl-row b{font-family:'IBM Plex Mono',monospace;font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
+.pl-row.sum{padding-top:6px;border-top:1px dashed var(--line);color:var(--ink)}
+.pl-none{font-size:12.5px;color:var(--faint)}
+
+.overflow-note{margin-top:12px;font-size:11.5px;color:var(--faint);line-height:1.6;padding:9px 11px;background:#211D16;border-radius:9px}
+.warn{margin-top:10px;display:flex;align-items:center;gap:7px;font-size:12px;color:#C79A4E;background:#2A2213;border-radius:9px;padding:9px 11px}
+.stamp{margin-top:13px;display:flex;align-items:center;gap:8px;justify-content:center;border:1px dashed #4A4033;border-radius:9px;padding:10px}
+.stamp.good{border-color:#3E5B4F;background:#1A2420}
+.stamp.good .stamp-a{color:var(--jade)}
+.stamp.good svg{color:var(--jade)}
+.stamp-l{font-size:12px;color:var(--faint)}
+.stamp-n{font-family:'Bai Jamjuree';font-weight:600;font-size:15px}
+.stamp svg{color:var(--faint)}
+.stamp-a{font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:15px;font-variant-numeric:tabular-nums}
+.slip-empty{text-align:center;padding:24px 10px;font-size:14px;color:var(--mute);line-height:1.9}
+.slip-empty span{font-size:12.5px;color:var(--faint)}
+.slip-actions{margin-top:15px;display:flex;flex-direction:column;gap:8px}
+
+/* dock */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(18,16,13,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--line-soft);padding-bottom:env(safe-area-inset-bottom)}
+.dock-in{max-width:1180px;margin:0 auto;padding:11px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.dock-l{display:flex;flex-direction:column;line-height:1.25}
+.dock-l span{font-size:11px;color:var(--faint)}
+.dock-l strong{font-family:'IBM Plex Mono',monospace;font-size:20px;font-weight:600;color:var(--brass);font-variant-numeric:tabular-nums}
+
+/* modal */
+.modal{position:fixed;inset:0;z-index:60;background:rgba(8,7,6,.72);display:grid;place-items:center;padding:20px;overflow:auto}
+.modal[hidden]{display:none}
+.modal-box{width:100%;max-width:460px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:auto}
+.modal-box.wide{max-width:920px}
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px;font-family:'Bai Jamjuree';font-size:14px;gap:10px}
+.modal-head strong{font-weight:600}
+.modal-head small{display:block;font-family:'IBM Plex Sans Thai';font-weight:400;font-size:11.5px;color:var(--faint);margin-top:2px}
+.modal-ta{width:100%;height:220px;background:var(--raised);border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--ink);font-family:'IBM Plex Mono',monospace;font-size:12.5px;line-height:1.75;resize:none;outline:none}
+.modal-note{font-size:11.5px;color:var(--faint);margin:9px 0 0}
+
+/* mark as paid */
+.paidchk{width:17px;height:17px;flex:none;border-radius:5px;border:1.5px solid var(--line);appearance:none;-webkit-appearance:none;background:var(--raised);cursor:pointer;position:relative;transition:.15s}
+.paidchk:checked{background:var(--jade);border-color:var(--jade)}
+.paidchk:checked::after{content:'';position:absolute;left:4.5px;top:1.5px;width:4px;height:8px;border:solid #12100D;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.pl-name.ispaid{color:var(--faint);text-decoration:line-through;text-decoration-color:#4A4033}
+.pl-amt.ispaid{color:var(--faint);text-decoration:line-through;text-decoration-color:#4A4033}
+.settle-line{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--faint);margin-top:10px;padding:0 2px}
+.settle-line b{color:var(--brass);font-family:'IBM Plex Mono',monospace;font-weight:500}
+.qrbtn{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--brass);border:1px solid #4A4033;border-radius:20px;padding:4px 10px;margin-top:8px}
+.qrbtn:hover{background:#2B2313}
+
+/* cross-tab ledger */
+.xtab-wrap{overflow:auto;border:1px solid var(--line-soft);border-radius:10px;max-height:60vh}
+table.xtab{border-collapse:collapse;width:100%;font-size:12.5px;white-space:nowrap}
+table.xtab th,table.xtab td{padding:8px 12px;text-align:right;border-bottom:1px solid #241F16}
+table.xtab th{position:sticky;top:0;background:#1D1913;color:var(--mute);font-weight:500;font-family:'Bai Jamjuree';z-index:2;border-bottom:1px solid var(--line)}
+table.xtab td:first-child,table.xtab th:first-child{position:sticky;left:0;background:#1D1913;text-align:left;z-index:1;box-shadow:1px 0 0 var(--line)}
+table.xtab th:first-child{z-index:3}
+table.xtab td.name{color:var(--ink);font-family:'IBM Plex Sans Thai'}
+table.xtab td.amt{font-family:'IBM Plex Mono',monospace;color:var(--ink);font-variant-numeric:tabular-nums}
+table.xtab td.dim{color:#4A4033}
+table.xtab tr.total td{border-top:1px dashed var(--line);border-bottom:none;font-weight:600;color:var(--brass);padding-top:10px}
+table.xtab tr.total td:first-child{background:#1D1913}
+table.xtab tr.charge td{color:var(--mute);font-style:normal}
+table.xtab tr.charge td.amt.neg{color:var(--jade)}
+table.xtab td.itname{max-width:180px;overflow:hidden;text-overflow:ellipsis}
+table.xtab td.sub{font-size:10.5px;color:var(--faint);display:block}
+.xtab-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--faint);margin-top:10px;padding:0 2px}
+
+/* qr popup */
+.qr-pop{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.qr-canvas{background:#fff;border-radius:12px;padding:14px}
+.qr-amt{font-family:'IBM Plex Mono',monospace;font-size:24px;font-weight:600;color:var(--brass)}
+.qr-who{font-size:13px;color:var(--mute)}
+.qr-who b{color:var(--ink);font-weight:600}
+
+/* promptpay id field */
+.ppid-row{margin-top:12px}
+.field-note{font-size:11px;color:var(--faint);margin-top:5px}
+.field-note.bad{color:var(--chili)}
+
+/* history */
+.histlist{display:flex;flex-direction:column;gap:8px;max-height:56vh;overflow:auto}
+.histitem{display:flex;align-items:center;gap:11px;padding:10px 11px;border:1px solid var(--line-soft);border-radius:10px;background:var(--raised)}
+.histitem-b{flex:1;min-width:0;text-align:left}
+.histitem-b:hover .histitem-name{color:var(--brass)}
+.histitem-name{font-family:'Bai Jamjuree';font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.histitem-meta{font-size:11.5px;color:var(--faint);margin-top:2px}
+.histitem-amt{font-family:'IBM Plex Mono',monospace;font-weight:600;color:var(--brass);white-space:nowrap}
+.hist-empty{text-align:center;padding:30px 10px;color:var(--faint);font-size:13.5px}
+.slip-actions .row2{display:flex;gap:8px}
+.slip-actions .row2 .ghost{flex:1}
+
+/* responsive */
+.m-hide{display:none}
+@media (max-width:400px){.hide-xs{display:none}}
+@media (max-width:560px){
+  .modal{padding:0}
+  .modal-box{max-width:none;min-height:100%;border-radius:0;border:none}
+  .modal-box.wide{max-width:none}
+}
+@media (min-width:960px){
+  .tabs{display:none}
+  .m-hide{display:block}
+  .col-main.m-hide{display:flex}
+  .layout{grid-template-columns:minmax(0,1fr) 372px;gap:22px;padding-top:22px}
+  .slip-sticky{position:sticky;top:78px}
+  .dock{display:none}
+  .app{padding-bottom:0}
+}
+@media (prefers-reduced-motion:reduce){.app *{transition:none!important;animation:none!important}}
+.app button:focus-visible,.app input:focus-visible,.app textarea:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <header class="topbar">
+    <div class="topbar-in">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">฿</span>
+        <div class="brand-txt">
+          <span class="brand-name" data-t="brandName">หารค่าข้าว</span>
+          <span class="brand-sub" data-t="brandSub">แยกบิลตามที่กินจริง</span>
+        </div>
+      </div>
+      <div class="topbar-act">
+        <span class="savenote" id="saveNote"></span>
+        <button class="ghost" data-act="open-history"><span data-ic="history"></span><span class="hide-xs" data-t="history">ประวัติบิล</span></button>
+        <button class="ghost" data-act="demo"><span data-ic="sparkles"></span><span class="hide-xs" data-t="tryDemo">ลองข้อมูลตัวอย่าง</span></button>
+        <button class="ghost" data-act="reset"><span data-ic="rotate"></span><span class="hide-xs" data-t="newBill">เริ่มบิลใหม่</span></button>
+        <div class="seg langseg" id="langSeg">
+          <button data-act="set-lang" data-lang="th">TH</button>
+          <button data-act="set-lang" data-lang="en">EN</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab on" data-act="tab" data-tab="bill"><span data-ic="receipt"></span> <span data-t="tabBill">จัดบิล</span></button>
+    <button class="tab" data-act="tab" data-tab="sum"><span data-ic="wallet"></span> <span data-t="tabSum">สรุปยอด</span> <span class="tab-badge" id="tabBadge" hidden></span></button>
+  </div>
+
+  <main class="layout">
+    <div class="col-main" id="colMain">
+      <input class="billname" data-f="billName" data-t-ph="billNamePh">
+
+      <section class="card">
+        <div class="card-head">
+          <h2><span data-ic="users"></span> <span data-t="peopleTitle">คนร่วมบิล</span></h2>
+          <span class="count" id="peopleCount">0</span>
+        </div>
+        <div class="chips" id="chips"></div>
+        <div class="addrow">
+          <input class="inp" id="newPerson" data-t-ph="newPersonPh">
+          <button class="primary" data-act="add-person"><span data-ic="plus"></span> <span data-t="addPerson">เพิ่มคน</span></button>
+        </div>
+        <p class="hint" id="peopleHint" data-t="peopleHint">เริ่มจากใส่ชื่อคนที่ร่วมโต๊ะก่อน แล้วค่อยลงรายการอาหาร</p>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2><span data-ic="receipt"></span> <span data-t="itemsTitle">รายการอาหาร</span></h2>
+          <span class="count" id="itemsTotal">฿0.00</span>
+        </div>
+        <div id="itemsWrap"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2 data-t="chargesTitle">ค่าใช้จ่ายส่วนกลาง</h2></div>
+        <div class="grid2">
+          <label class="field">
+            <span class="field-l" data-t="vatLabel">VAT <em>%</em></span>
+            <input class="inp num" inputmode="decimal" data-f="vatPct">
+          </label>
+          <label class="field">
+            <span class="field-l" data-t="serviceLabel">เซอร์วิสชาร์จ <em>%</em></span>
+            <input class="inp num" inputmode="decimal" data-f="servicePct">
+          </label>
+          <label class="field">
+            <span class="field-l" data-t="discountLabel">ส่วนลด</span>
+            <div class="unitwrap">
+              <input class="inp num" inputmode="decimal" data-f="discountVal">
+              <div class="seg small" id="discountSeg"></div>
+            </div>
+          </label>
+          <label class="field">
+            <span class="field-l" data-t="deliveryLabel">ค่าส่ง / ค่าเดินทาง <em>฿</em></span>
+            <input class="inp num" inputmode="decimal" data-f="deliveryVal">
+          </label>
+        </div>
+        <div class="opt" id="deliveryOpt"></div>
+        <div class="opt">
+          <span class="opt-label" data-t="roundLabel">ปัดเศษยอดแต่ละคน</span>
+          <div class="seg" id="roundSeg"></div>
+        </div>
+        <div class="opt" id="payerOpt"></div>
+        <div class="opt ppid-row" id="ppidOpt"></div>
+      </section>
+
+      <div class="foot-note" data-t="footNote">
+        ลำดับการคิด: ยอดอาหาร − ส่วนลด → บวกเซอร์วิสชาร์จ → บวก VAT → บวกค่าส่ง ตามที่ร้านส่วนใหญ่ออกใบเสร็จ
+      </div>
+    </div>
+
+    <div class="col-slip m-hide" id="colSlip">
+      <div class="slip-sticky"><div class="slip" id="slip"></div></div>
+    </div>
+  </main>
+
+  <div class="dock">
+    <div class="dock-in">
+      <div class="dock-l"><span data-t="dockLabel">ยอดรวม</span><strong id="dockTotal">฿0.00</strong></div>
+      <button class="primary" data-act="dock" id="dockBtn">ดูสรุปยอด</button>
+    </div>
+  </div>
+
+  <div class="modal" id="modal" hidden>
+    <div class="modal-box" id="modalBox"></div>
+  </div>
+</div>
+
+<!-- QR code matrix encoder, vendored inline (no CDN) from the 'qrcode' npm package
+     core (MIT License, Copyright (c) 2012 Ryan Day; original algorithm by Kazuhiko Arase).
+     Exposes window.QRCore.create(text, opts) -> { modules:{ size, data } } -->
+<script>
+!function(t){if("object"==typeof exports&&"undefined"!=typeof module)module.exports=t();else if("function"==typeof define&&define.amd)define([],t);else{("undefined"!=typeof window?window:"undefined"!=typeof global?global:"undefined"!=typeof self?self:this).QR=t()}}(function(){return function t(e,n,r){function o(s,u){if(!n[s]){if(!e[s]){var a="function"==typeof require&&require;if(!u&&a)return a(s,!0);if(i)return i(s,!0);var c=new Error("Cannot find module '"+s+"'");throw c.code="MODULE_NOT_FOUND",c}var f=n[s]={exports:{}};e[s][0].call(f.exports,function(t){return o(e[s][1][t]||t)},f,f.exports,t,e,n,r)}return n[s].exports}for(var i="function"==typeof require&&require,s=0;s<r.length;s++)o(r[s]);return o}({1:[function(t,e,n){window.QRCore=t("qrcode/lib/core/qrcode.js")},{"qrcode/lib/core/qrcode.js":18}],2:[function(t,e,n){"use strict";var r={single_source_shortest_paths:function(t,e,n){var o={},i={};i[e]=0;var s,u,a,c,f,l,d,h=r.PriorityQueue.make();for(h.push(e,0);!h.empty();)for(a in u=(s=h.pop()).value,c=s.cost,f=t[u]||{})f.hasOwnProperty(a)&&(l=c+f[a],d=i[a],(void 0===i[a]||d>l)&&(i[a]=l,h.push(a,l),o[a]=u));if(void 0!==n&&void 0===i[n]){var g=["Could not find a path from ",e," to ",n,"."].join("");throw new Error(g)}return o},extract_shortest_path_from_predecessor_list:function(t,e){for(var n=[],r=e;r;)n.push(r),t[r],r=t[r];return n.reverse(),n},find_path:function(t,e,n){var o=r.single_source_shortest_paths(t,e,n);return r.extract_shortest_path_from_predecessor_list(o,n)},PriorityQueue:{make:function(t){var e,n=r.PriorityQueue,o={};for(e in t=t||{},n)n.hasOwnProperty(e)&&(o[e]=n[e]);return o.queue=[],o.sorter=t.sorter||n.default_sorter,o},default_sorter:function(t,e){return t.cost-e.cost},push:function(t,e){var n={value:t,cost:e};this.queue.push(n),this.queue.sort(this.sorter)},pop:function(){return this.queue.shift()},empty:function(){return 0===this.queue.length}}};void 0!==e&&(e.exports=r)},{}],3:[function(t,e,n){const r=t("./utils").getSymbolSize;n.getRowColCoords=function(t){if(1===t)return[];const e=Math.floor(t/7)+2,n=r(t),o=145===n?26:2*Math.ceil((n-13)/(2*e-2)),i=[n-7];for(let t=1;t<e-1;t++)i[t]=i[t-1]-o;return i.push(6),i.reverse()},n.getPositions=function(t){const e=[],r=n.getRowColCoords(t),o=r.length;for(let t=0;t<o;t++)for(let n=0;n<o;n++)0===t&&0===n||0===t&&n===o-1||t===o-1&&0===n||e.push([r[t],r[n]]);return e}},{"./utils":22}],4:[function(t,e,n){const r=t("./mode"),o=["0","1","2","3","4","5","6","7","8","9","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z"," ","$","%","*","+","-",".","/",":"];function i(t){this.mode=r.ALPHANUMERIC,this.data=t}i.getBitsLength=function(t){return 11*Math.floor(t/2)+t%2*6},i.prototype.getLength=function(){return this.data.length},i.prototype.getBitsLength=function(){return i.getBitsLength(this.data.length)},i.prototype.write=function(t){let e;for(e=0;e+2<=this.data.length;e+=2){let n=45*o.indexOf(this.data[e]);n+=o.indexOf(this.data[e+1]),t.put(n,11)}this.data.length%2&&t.put(o.indexOf(this.data[e]),6)},e.exports=i},{"./mode":15}],5:[function(t,e,n){function r(){this.buffer=[],this.length=0}r.prototype={get:function(t){const e=Math.floor(t/8);return 1==(this.buffer[e]>>>7-t%8&1)},put:function(t,e){for(let n=0;n<e;n++)this.putBit(1==(t>>>e-n-1&1))},getLengthInBits:function(){return this.length},putBit:function(t){const e=Math.floor(this.length/8);this.buffer.length<=e&&this.buffer.push(0),t&&(this.buffer[e]|=128>>>this.length%8),this.length++}},e.exports=r},{}],6:[function(t,e,n){function r(t){if(!t||t<1)throw new Error("BitMatrix size must be defined and greater than 0");this.size=t,this.data=new Uint8Array(t*t),this.reservedBit=new Uint8Array(t*t)}r.prototype.set=function(t,e,n,r){const o=t*this.size+e;this.data[o]=n,r&&(this.reservedBit[o]=!0)},r.prototype.get=function(t,e){return this.data[t*this.size+e]},r.prototype.xor=function(t,e,n){this.data[t*this.size+e]^=n},r.prototype.isReserved=function(t,e){return this.reservedBit[t*this.size+e]},e.exports=r},{}],7:[function(t,e,n){const r=t("./mode");function o(t){this.mode=r.BYTE,this.data="string"==typeof t?(new TextEncoder).encode(t):new Uint8Array(t)}o.getBitsLength=function(t){return 8*t},o.prototype.getLength=function(){return this.data.length},o.prototype.getBitsLength=function(){return o.getBitsLength(this.data.length)},o.prototype.write=function(t){for(let e=0,n=this.data.length;e<n;e++)t.put(this.data[e],8)},e.exports=o},{"./mode":15}],8:[function(t,e,n){const r=t("./error-correction-level"),o=[1,1,1,1,1,1,1,1,1,1,2,2,1,2,2,4,1,2,4,4,2,4,4,4,2,4,6,5,2,4,6,6,2,5,8,8,4,5,8,8,4,5,8,11,4,8,10,11,4,9,12,16,4,9,16,16,6,10,12,18,6,10,17,16,6,11,16,19,6,13,18,21,7,14,21,25,8,16,20,25,8,17,23,25,9,17,23,34,9,18,25,30,10,20,27,32,12,21,29,35,12,23,34,37,12,25,34,40,13,26,35,42,14,28,38,45,15,29,40,48,16,31,43,51,17,33,45,54,18,35,48,57,19,37,51,60,19,38,53,63,20,40,56,66,21,43,59,70,22,45,62,74,24,47,65,77,25,49,68,81],i=[7,10,13,17,10,16,22,28,15,26,36,44,20,36,52,64,26,48,72,88,36,64,96,112,40,72,108,130,48,88,132,156,60,110,160,192,72,130,192,224,80,150,224,264,96,176,260,308,104,198,288,352,120,216,320,384,132,240,360,432,144,280,408,480,168,308,448,532,180,338,504,588,196,364,546,650,224,416,600,700,224,442,644,750,252,476,690,816,270,504,750,900,300,560,810,960,312,588,870,1050,336,644,952,1110,360,700,1020,1200,390,728,1050,1260,420,784,1140,1350,450,812,1200,1440,480,868,1290,1530,510,924,1350,1620,540,980,1440,1710,570,1036,1530,1800,570,1064,1590,1890,600,1120,1680,1980,630,1204,1770,2100,660,1260,1860,2220,720,1316,1950,2310,750,1372,2040,2430];n.getBlocksCount=function(t,e){switch(e){case r.L:return o[4*(t-1)+0];case r.M:return o[4*(t-1)+1];case r.Q:return o[4*(t-1)+2];case r.H:return o[4*(t-1)+3];default:return}},n.getTotalCodewordsCount=function(t,e){switch(e){case r.L:return i[4*(t-1)+0];case r.M:return i[4*(t-1)+1];case r.Q:return i[4*(t-1)+2];case r.H:return i[4*(t-1)+3];default:return}}},{"./error-correction-level":9}],9:[function(t,e,n){n.L={bit:1},n.M={bit:0},n.Q={bit:3},n.H={bit:2},n.isValid=function(t){return t&&void 0!==t.bit&&t.bit>=0&&t.bit<4},n.from=function(t,e){if(n.isValid(t))return t;try{return function(t){if("string"!=typeof t)throw new Error("Param is not a string");switch(t.toLowerCase()){case"l":case"low":return n.L;case"m":case"medium":return n.M;case"q":case"quartile":return n.Q;case"h":case"high":return n.H;default:throw new Error("Unknown EC Level: "+t)}}(t)}catch(t){return e}}},{}],10:[function(t,e,n){const r=t("./utils").getSymbolSize;n.getPositions=function(t){const e=r(t);return[[0,0],[e-7,0],[0,e-7]]}},{"./utils":22}],11:[function(t,e,n){const r=t("./utils"),o=r.getBCHDigit(1335);n.getEncodedBits=function(t,e){const n=t.bit<<3|e;let i=n<<10;for(;r.getBCHDigit(i)-o>=0;)i^=1335<<r.getBCHDigit(i)-o;return 21522^(n<<10|i)}},{"./utils":22}],12:[function(t,e,n){const r=new Uint8Array(512),o=new Uint8Array(256);!function(){let t=1;for(let e=0;e<255;e++)r[e]=t,o[t]=e,t<<=1,256&t&&(t^=285);for(let t=255;t<512;t++)r[t]=r[t-255]}(),n.log=function(t){if(t<1)throw new Error("log("+t+")");return o[t]},n.exp=function(t){return r[t]},n.mul=function(t,e){return 0===t||0===e?0:r[o[t]+o[e]]}},{}],13:[function(t,e,n){const r=t("./mode"),o=t("./utils");function i(t){this.mode=r.KANJI,this.data=t}i.getBitsLength=function(t){return 13*t},i.prototype.getLength=function(){return this.data.length},i.prototype.getBitsLength=function(){return i.getBitsLength(this.data.length)},i.prototype.write=function(t){let e;for(e=0;e<this.data.length;e++){let n=o.toSJIS(this.data[e]);if(n>=33088&&n<=40956)n-=33088;else{if(!(n>=57408&&n<=60351))throw new Error("Invalid SJIS character: "+this.data[e]+"\nMake sure your charset is UTF-8");n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13)}},e.exports=i},{"./mode":15,"./utils":22}],14:[function(t,e,n){n.Patterns={PATTERN000:0,PATTERN001:1,PATTERN010:2,PATTERN011:3,PATTERN100:4,PATTERN101:5,PATTERN110:6,PATTERN111:7};const r=3,o=3,i=40,s=10;function u(t,e,r){switch(t){case n.Patterns.PATTERN000:return(e+r)%2==0;case n.Patterns.PATTERN001:return e%2==0;case n.Patterns.PATTERN010:return r%3==0;case n.Patterns.PATTERN011:return(e+r)%3==0;case n.Patterns.PATTERN100:return(Math.floor(e/2)+Math.floor(r/3))%2==0;case n.Patterns.PATTERN101:return e*r%2+e*r%3==0;case n.Patterns.PATTERN110:return(e*r%2+e*r%3)%2==0;case n.Patterns.PATTERN111:return(e*r%3+(e+r)%2)%2==0;default:throw new Error("bad maskPattern:"+t)}}n.isValid=function(t){return null!=t&&""!==t&&!isNaN(t)&&t>=0&&t<=7},n.from=function(t){return n.isValid(t)?parseInt(t,10):void 0},n.getPenaltyN1=function(t){const e=t.size;let n=0,o=0,i=0,s=null,u=null;for(let a=0;a<e;a++){o=i=0,s=u=null;for(let c=0;c<e;c++){let e=t.get(a,c);e===s?o++:(o>=5&&(n+=r+(o-5)),s=e,o=1),e=t.get(c,a),e===u?i++:(i>=5&&(n+=r+(i-5)),u=e,i=1)}o>=5&&(n+=r+(o-5)),i>=5&&(n+=r+(i-5))}return n},n.getPenaltyN2=function(t){const e=t.size;let n=0;for(let r=0;r<e-1;r++)for(let o=0;o<e-1;o++){const e=t.get(r,o)+t.get(r,o+1)+t.get(r+1,o)+t.get(r+1,o+1);4!==e&&0!==e||n++}return n*o},n.getPenaltyN3=function(t){const e=t.size;let n=0,r=0,o=0;for(let i=0;i<e;i++){r=o=0;for(let s=0;s<e;s++)r=r<<1&2047|t.get(i,s),s>=10&&(1488===r||93===r)&&n++,o=o<<1&2047|t.get(s,i),s>=10&&(1488===o||93===o)&&n++}return n*i},n.getPenaltyN4=function(t){let e=0;const n=t.data.length;for(let r=0;r<n;r++)e+=t.data[r];return Math.abs(Math.ceil(100*e/n/5)-10)*s},n.applyMask=function(t,e){const n=e.size;for(let r=0;r<n;r++)for(let o=0;o<n;o++)e.isReserved(o,r)||e.xor(o,r,u(t,o,r))},n.getBestMask=function(t,e){const r=Object.keys(n.Patterns).length;let o=0,i=1/0;for(let s=0;s<r;s++){e(s),n.applyMask(s,t);const r=n.getPenaltyN1(t)+n.getPenaltyN2(t)+n.getPenaltyN3(t)+n.getPenaltyN4(t);n.applyMask(s,t),r<i&&(i=r,o=s)}return o}},{}],15:[function(t,e,n){const r=t("./version-check"),o=t("./regex");n.NUMERIC={id:"Numeric",bit:1,ccBits:[10,12,14]},n.ALPHANUMERIC={id:"Alphanumeric",bit:2,ccBits:[9,11,13]},n.BYTE={id:"Byte",bit:4,ccBits:[8,16,16]},n.KANJI={id:"Kanji",bit:8,ccBits:[8,10,12]},n.MIXED={bit:-1},n.getCharCountIndicator=function(t,e){if(!t.ccBits)throw new Error("Invalid mode: "+t);if(!r.isValid(e))throw new Error("Invalid version: "+e);return e>=1&&e<10?t.ccBits[0]:e<27?t.ccBits[1]:t.ccBits[2]},n.getBestModeForData=function(t){return o.testNumeric(t)?n.NUMERIC:o.testAlphanumeric(t)?n.ALPHANUMERIC:o.testKanji(t)?n.KANJI:n.BYTE},n.toString=function(t){if(t&&t.id)return t.id;throw new Error("Invalid mode")},n.isValid=function(t){return t&&t.bit&&t.ccBits},n.from=function(t,e){if(n.isValid(t))return t;try{return function(t){if("string"!=typeof t)throw new Error("Param is not a string");switch(t.toLowerCase()){case"numeric":return n.NUMERIC;case"alphanumeric":return n.ALPHANUMERIC;case"kanji":return n.KANJI;case"byte":return n.BYTE;default:throw new Error("Unknown mode: "+t)}}(t)}catch(t){return e}}},{"./regex":20,"./version-check":23}],16:[function(t,e,n){const r=t("./mode");function o(t){this.mode=r.NUMERIC,this.data=t.toString()}o.getBitsLength=function(t){return 10*Math.floor(t/3)+(t%3?t%3*3+1:0)},o.prototype.getLength=function(){return this.data.length},o.prototype.getBitsLength=function(){return o.getBitsLength(this.data.length)},o.prototype.write=function(t){let e,n,r;for(e=0;e+3<=this.data.length;e+=3)n=this.data.substr(e,3),r=parseInt(n,10),t.put(r,10);const o=this.data.length-e;o>0&&(n=this.data.substr(e),r=parseInt(n,10),t.put(r,3*o+1))},e.exports=o},{"./mode":15}],17:[function(t,e,n){const r=t("./galois-field");n.mul=function(t,e){const n=new Uint8Array(t.length+e.length-1);for(let o=0;o<t.length;o++)for(let i=0;i<e.length;i++)n[o+i]^=r.mul(t[o],e[i]);return n},n.mod=function(t,e){let n=new Uint8Array(t);for(;n.length-e.length>=0;){const t=n[0];for(let o=0;o<e.length;o++)n[o]^=r.mul(e[o],t);let o=0;for(;o<n.length&&0===n[o];)o++;n=n.slice(o)}return n},n.generateECPolynomial=function(t){let e=new Uint8Array([1]);for(let o=0;o<t;o++)e=n.mul(e,new Uint8Array([1,r.exp(o)]));return e}},{"./galois-field":12}],18:[function(t,e,n){const r=t("./utils"),o=t("./error-correction-level"),i=t("./bit-buffer"),s=t("./bit-matrix"),u=t("./alignment-pattern"),a=t("./finder-pattern"),c=t("./mask-pattern"),f=t("./error-correction-code"),l=t("./reed-solomon-encoder"),d=t("./version"),h=t("./format-info"),g=t("./mode"),p=t("./segments");function m(t,e,n){const r=t.size,o=h.getEncodedBits(e,n);let i,s;for(i=0;i<15;i++)s=1==(o>>i&1),i<6?t.set(i,8,s,!0):i<8?t.set(i+1,8,s,!0):t.set(r-15+i,8,s,!0),i<8?t.set(8,r-i-1,s,!0):i<9?t.set(8,15-i-1+1,s,!0):t.set(8,15-i-1,s,!0);t.set(r-8,8,1,!0)}function w(t,e,n){const o=new i;n.forEach(function(e){o.put(e.mode.bit,4),o.put(e.getLength(),g.getCharCountIndicator(e.mode,t)),e.write(o)});const s=8*(r.getSymbolTotalCodewords(t)-f.getTotalCodewordsCount(t,e));for(o.getLengthInBits()+4<=s&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(0);const u=(s-o.getLengthInBits())/8;for(let t=0;t<u;t++)o.put(t%2?17:236,8);return function(t,e,n){const o=r.getSymbolTotalCodewords(e),i=f.getTotalCodewordsCount(e,n),s=o-i,u=f.getBlocksCount(e,n),a=o%u,c=u-a,d=Math.floor(o/u),h=Math.floor(s/u),g=h+1,p=d-h,m=new l(p);let w=0;const E=new Array(u),y=new Array(u);let A=0;const B=new Uint8Array(t.buffer);for(let t=0;t<u;t++){const e=t<c?h:g;E[t]=B.slice(w,w+e),y[t]=m.encode(E[t]),w+=e,A=Math.max(A,e)}const C=new Uint8Array(o);let N,I,M=0;for(N=0;N<A;N++)for(I=0;I<u;I++)N<E[I].length&&(C[M++]=E[I][N]);for(N=0;N<p;N++)for(I=0;I<u;I++)C[M++]=y[I][N];return C}(o,t,e)}function E(t,e,n,o){let i;if(Array.isArray(t))i=p.fromArray(t);else{if("string"!=typeof t)throw new Error("Invalid data");{let r=e;if(!r){const e=p.rawSplit(t);r=d.getBestVersionForData(e,n)}i=p.fromString(t,r||40)}}const f=d.getBestVersionForData(i,n);if(!f)throw new Error("The amount of data is too big to be stored in a QR Code");if(e){if(e<f)throw new Error("\nThe chosen QR Code version cannot contain this amount of data.\nMinimum version required to store current data is: "+f+".\n")}else e=f;const l=w(e,n,i),h=r.getSymbolSize(e),g=new s(h);return function(t,e){const n=t.size,r=a.getPositions(e);for(let e=0;e<r.length;e++){const o=r[e][0],i=r[e][1];for(let e=-1;e<=7;e++)if(!(o+e<=-1||n<=o+e))for(let r=-1;r<=7;r++)i+r<=-1||n<=i+r||(e>=0&&e<=6&&(0===r||6===r)||r>=0&&r<=6&&(0===e||6===e)||e>=2&&e<=4&&r>=2&&r<=4?t.set(o+e,i+r,!0,!0):t.set(o+e,i+r,!1,!0))}}(g,e),function(t){const e=t.size;for(let n=8;n<e-8;n++){const e=n%2==0;t.set(n,6,e,!0),t.set(6,n,e,!0)}}(g),function(t,e){const n=u.getPositions(e);for(let e=0;e<n.length;e++){const r=n[e][0],o=n[e][1];for(let e=-2;e<=2;e++)for(let n=-2;n<=2;n++)-2===e||2===e||-2===n||2===n||0===e&&0===n?t.set(r+e,o+n,!0,!0):t.set(r+e,o+n,!1,!0)}}(g,e),m(g,n,0),e>=7&&function(t,e){const n=t.size,r=d.getEncodedBits(e);let o,i,s;for(let e=0;e<18;e++)o=Math.floor(e/3),i=e%3+n-8-3,s=1==(r>>e&1),t.set(o,i,s,!0),t.set(i,o,s,!0)}(g,e),function(t,e){const n=t.size;let r=-1,o=n-1,i=7,s=0;for(let u=n-1;u>0;u-=2)for(6===u&&u--;;){for(let n=0;n<2;n++)if(!t.isReserved(o,u-n)){let r=!1;s<e.length&&(r=1==(e[s]>>>i&1)),t.set(o,u-n,r),i--,-1===i&&(s++,i=7)}if(o+=r,o<0||n<=o){o-=r,r=-r;break}}}(g,l),isNaN(o)&&(o=c.getBestMask(g,m.bind(null,g,n))),c.applyMask(o,g),m(g,n,o),{modules:g,version:e,errorCorrectionLevel:n,maskPattern:o,segments:i}}n.create=function(t,e){if(void 0===t||""===t)throw new Error("No input text");let n,i,s=o.M;return void 0!==e&&(s=o.from(e.errorCorrectionLevel,o.M),n=d.from(e.version),i=c.from(e.maskPattern),e.toSJISFunc&&r.setToSJISFunction(e.toSJISFunc)),E(t,n,s,i)}},{"./alignment-pattern":3,"./bit-buffer":5,"./bit-matrix":6,"./error-correction-code":8,"./error-correction-level":9,"./finder-pattern":10,"./format-info":11,"./mask-pattern":14,"./mode":15,"./reed-solomon-encoder":19,"./segments":21,"./utils":22,"./version":24}],19:[function(t,e,n){const r=t("./polynomial");function o(t){this.genPoly=void 0,this.degree=t,this.degree&&this.initialize(this.degree)}o.prototype.initialize=function(t){this.degree=t,this.genPoly=r.generateECPolynomial(this.degree)},o.prototype.encode=function(t){if(!this.genPoly)throw new Error("Encoder not initialized");const e=new Uint8Array(t.length+this.degree);e.set(t);const n=r.mod(e,this.genPoly),o=this.degree-n.length;if(o>0){const t=new Uint8Array(this.degree);return t.set(n,o),t}return n},e.exports=o},{"./polynomial":17}],20:[function(t,e,n){const r="[0-9]+";let o="(?:[u3000-u303F]|[u3040-u309F]|[u30A0-u30FF]|[uFF00-uFFEF]|[u4E00-u9FAF]|[u2605-u2606]|[u2190-u2195]|u203B|[u2010u2015u2018u2019u2025u2026u201Cu201Du2225u2260]|[u0391-u0451]|[u00A7u00A8u00B1u00B4u00D7u00F7])+";o=o.replace(/u/g,"\\u");const i="(?:(?![A-Z0-9 $%*+\\-./:]|"+o+")(?:.|[\r\n]))+";n.KANJI=new RegExp(o,"g"),n.BYTE_KANJI=new RegExp("[^A-Z0-9 $%*+\\-./:]+","g"),n.BYTE=new RegExp(i,"g"),n.NUMERIC=new RegExp(r,"g"),n.ALPHANUMERIC=new RegExp("[A-Z $%*+\\-./:]+","g");const s=new RegExp("^"+o+"$"),u=new RegExp("^"+r+"$"),a=new RegExp("^[A-Z0-9 $%*+\\-./:]+$");n.testKanji=function(t){return s.test(t)},n.testNumeric=function(t){return u.test(t)},n.testAlphanumeric=function(t){return a.test(t)}},{}],21:[function(t,e,n){const r=t("./mode"),o=t("./numeric-data"),i=t("./alphanumeric-data"),s=t("./byte-data"),u=t("./kanji-data"),a=t("./regex"),c=t("./utils"),f=t("dijkstrajs");function l(t){return unescape(encodeURIComponent(t)).length}function d(t,e,n){const r=[];let o;for(;null!==(o=t.exec(n));)r.push({data:o[0],index:o.index,mode:e,length:o[0].length});return r}function h(t){const e=d(a.NUMERIC,r.NUMERIC,t),n=d(a.ALPHANUMERIC,r.ALPHANUMERIC,t);let o,i;c.isKanjiModeEnabled()?(o=d(a.BYTE,r.BYTE,t),i=d(a.KANJI,r.KANJI,t)):(o=d(a.BYTE_KANJI,r.BYTE,t),i=[]);return e.concat(n,o,i).sort(function(t,e){return t.index-e.index}).map(function(t){return{data:t.data,mode:t.mode,length:t.length}})}function g(t,e){switch(e){case r.NUMERIC:return o.getBitsLength(t);case r.ALPHANUMERIC:return i.getBitsLength(t);case r.KANJI:return u.getBitsLength(t);case r.BYTE:return s.getBitsLength(t)}}function p(t,e){let n;const a=r.getBestModeForData(t);if(n=r.from(e,a),n!==r.BYTE&&n.bit<a.bit)throw new Error('"'+t+'" cannot be encoded with mode '+r.toString(n)+".\n Suggested mode is: "+r.toString(a));switch(n!==r.KANJI||c.isKanjiModeEnabled()||(n=r.BYTE),n){case r.NUMERIC:return new o(t);case r.ALPHANUMERIC:return new i(t);case r.KANJI:return new u(t);case r.BYTE:return new s(t)}}n.fromArray=function(t){return t.reduce(function(t,e){return"string"==typeof e?t.push(p(e,null)):e.data&&t.push(p(e.data,e.mode)),t},[])},n.fromString=function(t,e){const o=function(t){const e=[];for(let n=0;n<t.length;n++){const o=t[n];switch(o.mode){case r.NUMERIC:e.push([o,{data:o.data,mode:r.ALPHANUMERIC,length:o.length},{data:o.data,mode:r.BYTE,length:o.length}]);break;case r.ALPHANUMERIC:e.push([o,{data:o.data,mode:r.BYTE,length:o.length}]);break;case r.KANJI:e.push([o,{data:o.data,mode:r.BYTE,length:l(o.data)}]);break;case r.BYTE:e.push([{data:o.data,mode:r.BYTE,length:l(o.data)}])}}return e}(h(t,c.isKanjiModeEnabled())),i=function(t,e){const n={},o={start:{}};let i=["start"];for(let s=0;s<t.length;s++){const u=t[s],a=[];for(let t=0;t<u.length;t++){const c=u[t],f=""+s+t;a.push(f),n[f]={node:c,lastCount:0},o[f]={};for(let t=0;t<i.length;t++){const s=i[t];n[s]&&n[s].node.mode===c.mode?(o[s][f]=g(n[s].lastCount+c.length,c.mode)-g(n[s].lastCount,c.mode),n[s].lastCount+=c.length):(n[s]&&(n[s].lastCount=c.length),o[s][f]=g(c.length,c.mode)+4+r.getCharCountIndicator(c.mode,e))}}i=a}for(let t=0;t<i.length;t++)o[i[t]].end=0;return{map:o,table:n}}(o,e),s=f.find_path(i.map,"start","end"),u=[];for(let t=1;t<s.length-1;t++)u.push(i.table[s[t]].node);return n.fromArray(function(t){return t.reduce(function(t,e){const n=t.length-1>=0?t[t.length-1]:null;return n&&n.mode===e.mode?(t[t.length-1].data+=e.data,t):(t.push(e),t)},[])}(u))},n.rawSplit=function(t){return n.fromArray(h(t,c.isKanjiModeEnabled()))}},{"./alphanumeric-data":4,"./byte-data":7,"./kanji-data":13,"./mode":15,"./numeric-data":16,"./regex":20,"./utils":22,dijkstrajs:2}],22:[function(t,e,n){let r;const o=[0,26,44,70,100,134,172,196,242,292,346,404,466,532,581,655,733,815,901,991,1085,1156,1258,1364,1474,1588,1706,1828,1921,2051,2185,2323,2465,2611,2761,2876,3034,3196,3362,3532,3706];n.getSymbolSize=function(t){if(!t)throw new Error('"version" cannot be null or undefined');if(t<1||t>40)throw new Error('"version" should be in range from 1 to 40');return 4*t+17},n.getSymbolTotalCodewords=function(t){return o[t]},n.getBCHDigit=function(t){let e=0;for(;0!==t;)e++,t>>>=1;return e},n.setToSJISFunction=function(t){if("function"!=typeof t)throw new Error('"toSJISFunc" is not a valid function.');r=t},n.isKanjiModeEnabled=function(){return void 0!==r},n.toSJIS=function(t){return r(t)}},{}],23:[function(t,e,n){n.isValid=function(t){return!isNaN(t)&&t>=1&&t<=40}},{}],24:[function(t,e,n){const r=t("./utils"),o=t("./error-correction-code"),i=t("./error-correction-level"),s=t("./mode"),u=t("./version-check"),a=r.getBCHDigit(7973);function c(t,e){return s.getCharCountIndicator(t,e)+4}function f(t,e){let n=0;return t.forEach(function(t){const r=c(t.mode,e);n+=r+t.getBitsLength()}),n}n.from=function(t,e){return u.isValid(t)?parseInt(t,10):e},n.getCapacity=function(t,e,n){if(!u.isValid(t))throw new Error("Invalid QR Code version");void 0===n&&(n=s.BYTE);const i=8*(r.getSymbolTotalCodewords(t)-o.getTotalCodewordsCount(t,e));if(n===s.MIXED)return i;const a=i-c(n,t);switch(n){case s.NUMERIC:return Math.floor(a/10*3);case s.ALPHANUMERIC:return Math.floor(a/11*2);case s.KANJI:return Math.floor(a/13);case s.BYTE:default:return Math.floor(a/8)}},n.getBestVersionForData=function(t,e){let r;const o=i.from(e,i.M);if(Array.isArray(t)){if(t.length>1)return function(t,e){for(let r=1;r<=40;r++)if(f(t,r)<=n.getCapacity(r,e,s.MIXED))return r}(t,o);if(0===t.length)return 1;r=t[0]}else r=t;return function(t,e,r){for(let o=1;o<=40;o++)if(e<=n.getCapacity(o,r,t))return o}(r.mode,r.getLength(),o)},n.getEncodedBits=function(t){if(!u.isValid(t)||t<7)throw new Error("Invalid QR Code version");let e=t<<12;for(;r.getBCHDigit(e)-a>=0;)e^=7973<<r.getBCHDigit(e)-a;return t<<12|e}},{"./error-correction-code":8,"./error-correction-level":9,"./mode":15,"./utils":22,"./version-check":23}]},{},[1])(1)});
+</script>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ── ไอคอน ─────────────────────────────────────────────── */
+  var P = {
+    plus:'<path d="M5 12h14"/><path d="M12 5v14"/>',
+    trash:'<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/>',
+    users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+    receipt:'<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1-2-1z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/>',
+    copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+    check:'<path d="M20 6 9 17l-5-5"/>',
+    down:'<path d="m6 9 6 6 6-6"/>',
+    up:'<path d="m18 15-6-6-6 6"/>',
+    rotate:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+    wallet:'<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
+    sparkles:'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>',
+    x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+    pencil:'<path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+    alert:'<circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/>',
+    right:'<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+    grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+    history:'<path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/>',
+    image:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/>',
+    trash2:'<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>'
+  };
+  function ic(n, size) {
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="' + (size || 16) + '" height="' + (size || 16) +
+      '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+      P[n] + '</svg>';
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-ic]'), function (el) {
+    var k = el.getAttribute('data-ic');
+    el.outerHTML = ic(k === 'rotate' ? 'rotate' : k, 15);
+  });
+
+  /* ── ภาษา / i18n ───────────────────────────────────────── */
+  var TXT = {
+    th: {
+      brandName:'หารค่าข้าว', brandSub:'แยกบิลตามที่กินจริง', titleTag:'หารค่าข้าว — แยกบิลตามที่กินจริง',
+      history:'ประวัติบิล', tryDemo:'ลองข้อมูลตัวอย่าง', newBill:'เริ่มบิลใหม่',
+      tabBill:'จัดบิล', tabSum:'สรุปยอด',
+      billNamePh:'ตั้งชื่อบิล เช่น หมูกระทะหลังหอ',
+      peopleTitle:'คนร่วมบิล', newPersonPh:'พิมพ์ชื่อแล้วกด Enter', addPerson:'เพิ่มคน',
+      peopleHint:'เริ่มจากใส่ชื่อคนที่ร่วมโต๊ะก่อน แล้วค่อยลงรายการอาหาร',
+      itemsTitle:'รายการอาหาร',
+      chargesTitle:'ค่าใช้จ่ายส่วนกลาง',
+      vatLabel:'VAT <em>%</em>', serviceLabel:'เซอร์วิสชาร์จ <em>%</em>', discountLabel:'ส่วนลด',
+      deliveryLabel:'ค่าส่ง / ค่าเดินทาง <em>฿</em>', roundLabel:'ปัดเศษยอดแต่ละคน',
+      footNote:'ลำดับการคิด: ยอดอาหาร − ส่วนลด → บวกเซอร์วิสชาร์จ → บวก VAT → บวกค่าส่ง ตามที่ร้านส่วนใหญ่ออกใบเสร็จ',
+      dockLabel:'ยอดรวม', dockViewSum:'ดูสรุปยอด', dockBackBill:'กลับไปจัดบิล',
+
+      person:'คน', delAria:'ลบ ', itemNamePh:'ชื่อรายการ', delItemAria:'ลบรายการ',
+      qty:'จำนวน', unitPrice:'ราคา/หน่วย', total:'รวม',
+      whoEats:'ใครกิน', allBtn:'ทุกคน', perHead:'คนละ ฿', noOneSelected:'ยังไม่ได้เลือกคน — ระบบจะหารให้ทุกคน',
+      emptyItemsTitle:'ยังไม่มีรายการ', emptyItemsSub:'ลงชื่ออาหาร ราคา แล้วแตะเลือกว่าใครกินจานนั้น',
+      addFirstItem:'เพิ่มรายการแรก', needPeopleFirst:'ใส่ชื่อคนก่อนถึงจะลงรายการได้', addItem:'เพิ่มรายการ',
+
+      discAmt:'฿', discPct:'%', noRound:'ไม่ปัด', roundBaht:'บาท', round5:'5฿', round10:'10฿',
+      deliveryHow:'ค่าส่งคิดยังไง', splitEqual:'หารเท่ากันทุกคน', splitRatio:'ตามสัดส่วนที่กิน',
+      whoPaysUpfront:'ใครสำรองจ่าย',
+      ppidLabelPayer:'เลขพร้อมเพย์ของผู้จ่าย (ไม่บังคับ)', ppidLabelReceiver:'เลขพร้อมเพย์ของคนที่จะรับเงิน (ไม่บังคับ)',
+      ppidPh:'เบอร์โทร 10 หลัก หรือเลขบัตร ปชช. 13 หลัก',
+      ppidBad:'เลขนี้ยังไม่ครบ 10 หรือ 13 หลัก ระบบเลยยังไม่โชว์ปุ่ม QR',
+      ppidOk:'กรอกแล้วจะมีปุ่ม "แสดง QR พร้อมเพย์" ที่แต่ละคนในสลิป ให้คนนั้นสแกนโอนยอดของตัวเองได้เลย',
+
+      payerTag:'จ่ายเงินร้าน', paidTag:'เก็บแล้ว', paidAria:' จ่ายแล้ว',
+      noItemsEaten:'ไม่มีรายการที่กิน', roundUp:'ปัดเศษขึ้น', exactAmt:'ยอดจริง',
+      showQrFor:'แสดง QR พร้อมเพย์ให้ ', showQrScan:' สแกน',
+      billFallback:'หารค่าข้าว', peopleSuffix:' คน',
+      grandTotal:'ยอดรวมทั้งบิล', foodTotal:'ค่าอาหาร', discountRow:'ส่วนลด', serviceRow:'เซอร์วิสชาร์จ',
+      vatRow:'VAT', deliveryRow:'ค่าส่ง',
+      slipEmptyTitle:'ยังไม่มีใครในบิล', slipEmptySub:'เพิ่มชื่อทางซ้ายแล้วยอดจะขึ้นตรงนี้',
+      eachPays:'แต่ละคนจ่าย',
+      overflowNote:function (collected, over, name) {
+        return 'ปัดเศษแล้วเก็บได้ ฿' + collected + ' เกินยอดจริง ฿' + over + (name ? ' — ส่วนต่างตกที่ ' + name : '');
+      },
+      unnamedWarn:function (n) { return 'มี ' + n + ' รายการที่ยังไม่ได้ตั้งชื่อ'; },
+      settleLine:function (a, b) { return 'เก็บแล้ว <b>' + a + '/' + b + '</b> คน'; },
+      settleComplete:' · ครบแล้ว 🎉',
+      stampComplete:'เก็บครบแล้ว โอนให้', stampLeft:'เหลือโอนให้', stampFresh:'โอนให้',
+      copied:'คัดลอกแล้ว', copySummary:'คัดลอกสรุป', copyDetailed:'คัดลอกละเอียด',
+      saveImage:'บันทึกรูป', openXtab:'ตารางแจกแจง', saveHistory:'บันทึกลงประวัติ',
+
+      copyThisText:'คัดลอกข้อความนี้ไปส่งได้เลย',
+      copyFallbackNote:'เบราว์เซอร์บล็อกการคัดลอกอัตโนมัติ กดค้างเพื่อเลือกทั้งหมดแล้วคัดลอกเอง',
+      billEmoji:'🧾 ', sumLine:function (grand, n) { return 'รวม ฿' + grand + ' · ' + n + ' คน'; },
+      splitLabel:function (n) { return ' (หาร ' + n + ')'; },
+      transferOk:function (name) { return 'โอนให้ ' + name + ' ได้เลย'; },
+
+      xtabTitle:'ตารางแจกแจงรายการ', xtabScrollHint:' · เลื่อนดูได้ทุกทิศทาง',
+      xtabNoData:'ยังไม่มีคนหรือรายการในบิลเลย',
+      xtabItemCol:'รายการ', xtabTotalCol:'รวม', xtabSplitCol:'หาร', unnamedItem:'รายการไม่มีชื่อ',
+      xtabNetRow:'ยอดสุทธิ (ก่อนปัดเศษ)', xtabCollectedRow:'ยอดที่เก็บจริง',
+      xtabLegendDot:'· = ไม่ได้กินรายการนั้น',
+      xtabLegendRound:function (step) { return step > 0 ? 'ปัดเศษทีละ ' + step + ' บาท' : 'ไม่ปัด'; },
+
+      historyTitle:'ประวัติบิล', noBillName:'ไม่มีชื่อบิล',
+      noHistory:'ยังไม่มีบิลที่บันทึกไว้',
+      noHistorySub:'กด "บันทึกลงประวัติ" ในหน้าสรุปยอดเพื่อเก็บบิลนี้ไว้',
+      historySaved:'บันทึกลงประวัติแล้ว',
+      confirmLoadHistory:'บิลปัจจุบันจะถูกแทนที่ด้วยบิลจากประวัติ ต้องการดำเนินการต่อไหม?',
+      delAriaShort:'ลบ',
+
+      qrTitle:'QR พร้อมเพย์', qrGiveTo:'ให้ ', qrScanTransferTo:' สแกนโอนให้ ', qrPayerFallback:'ผู้จ่าย',
+      qrNote:'สแกนด้วยแอปธนาคารที่รองรับพร้อมเพย์ ยอดเงินจะกรอกให้อัตโนมัติ',
+      qrFail:'สร้าง QR ไม่สำเร็จ ลองรีเฟรชหน้าใหม่',
+
+      savedNote:'บันทึกแล้ว', savedTabOnlyNote:'บันทึกได้เฉพาะแท็บนี้',
+
+      canvasTitleFallback:'หารค่าข้าว', canvasEachPays:'แต่ละคนจ่าย',
+      canvasPayerSuffix:'  (จ่ายเงินร้าน)', canvasPaidSuffix:'  (เก็บแล้ว)',
+      dateLocale:'th-TH'
+    },
+    en: {
+      brandName:'SplitBill', brandSub:'Split by what everyone actually ate', titleTag:'SplitBill — split by what everyone actually ate',
+      history:'History', tryDemo:'Try sample data', newBill:'New bill',
+      tabBill:'Bill', tabSum:'Summary',
+      billNamePh:'Name the bill, e.g. BBQ Night',
+      peopleTitle:'People', newPersonPh:'Type a name, press Enter', addPerson:'Add person',
+      peopleHint:'Start by adding everyone at the table, then add the food.',
+      itemsTitle:'Food items',
+      chargesTitle:'Shared charges',
+      vatLabel:'VAT <em>%</em>', serviceLabel:'Service charge <em>%</em>', discountLabel:'Discount',
+      deliveryLabel:'Delivery / travel fee <em>฿</em>', roundLabel:'Round each person\'s total',
+      footNote:'Calculation order: food total − discount → + service charge → + VAT → + delivery, same as most receipts.',
+      dockLabel:'Total', dockViewSum:'View summary', dockBackBill:'Back to bill',
+
+      person:'people', delAria:'Remove ', itemNamePh:'Item name', delItemAria:'Delete item',
+      qty:'Qty', unitPrice:'Unit price', total:'Total',
+      whoEats:'Who ate it', allBtn:'Everyone', perHead:'each ฿', noOneSelected:'No one selected yet — will split among everyone',
+      emptyItemsTitle:'No items yet', emptyItemsSub:'Add the food and price, then tap who shared each dish.',
+      addFirstItem:'Add first item', needPeopleFirst:'Add people first before adding items', addItem:'Add item',
+
+      discAmt:'฿', discPct:'%', noRound:'None', roundBaht:'฿1', round5:'฿5', round10:'฿10',
+      deliveryHow:'How to split delivery', splitEqual:'Split equally', splitRatio:'By share eaten',
+      whoPaysUpfront:'Who\'s paying upfront',
+      ppidLabelPayer:'Payer\'s PromptPay number (optional)', ppidLabelReceiver:'Receiver\'s PromptPay number (optional)',
+      ppidPh:'10-digit phone or 13-digit ID number',
+      ppidBad:'That\'s not 10 or 13 digits yet, so the QR button isn\'t showing.',
+      ppidOk:'Once filled in, each person in the summary gets a "Show PromptPay QR" button with their exact amount.',
+
+      payerTag:'Paid the shop', paidTag:'Collected', paidAria:' paid',
+      noItemsEaten:'No items assigned', roundUp:'Rounded up', exactAmt:'Exact amount',
+      showQrFor:'Show PromptPay QR for ', showQrScan:' to scan',
+      billFallback:'SplitBill', peopleSuffix:' people',
+      grandTotal:'Grand total', foodTotal:'Food total', discountRow:'Discount', serviceRow:'Service charge',
+      vatRow:'VAT', deliveryRow:'Delivery',
+      slipEmptyTitle:'No one in this bill yet', slipEmptySub:'Add people on the left and the totals will show up here.',
+      eachPays:'Each person pays',
+      overflowNote:function (collected, over, name) {
+        return 'Rounding collects ฿' + collected + ', ฿' + over + ' over the exact total' + (name ? ' — the difference goes to ' + name : '');
+      },
+      unnamedWarn:function (n) { return n + ' item(s) still need a name'; },
+      settleLine:function (a, b) { return 'Collected <b>' + a + '/' + b + '</b>'; },
+      settleComplete:' · all settled 🎉',
+      stampComplete:'All collected — send to', stampLeft:'Still owed to', stampFresh:'Transfer to',
+      copied:'Copied', copySummary:'Copy summary', copyDetailed:'Copy detailed',
+      saveImage:'Save image', openXtab:'Breakdown table', saveHistory:'Save to history',
+
+      copyThisText:'Copy this text to send it',
+      copyFallbackNote:'Your browser blocked auto-copy. Press and hold to select all, then copy manually.',
+      billEmoji:'🧾 ', sumLine:function (grand, n) { return 'Total ฿' + grand + ' · ' + n + ' people'; },
+      splitLabel:function (n) { return ' (split ' + n + ')'; },
+      transferOk:function (name) { return 'Go ahead and transfer to ' + name; },
+
+      xtabTitle:'Breakdown table', xtabScrollHint:' · scroll to see more',
+      xtabNoData:'No people or items in this bill yet',
+      xtabItemCol:'Item', xtabTotalCol:'Total', xtabSplitCol:'Split', unnamedItem:'Unnamed item',
+      xtabNetRow:'Net total (before rounding)', xtabCollectedRow:'Amount actually collected',
+      xtabLegendDot:'· = didn\'t share that item',
+      xtabLegendRound:function (step) { return step > 0 ? 'Rounded up to the nearest ฿' + step : 'No rounding'; },
+
+      historyTitle:'Bill history', noBillName:'Untitled bill',
+      noHistory:'No saved bills yet',
+      noHistorySub:'Tap "Save to history" on the summary page to keep this bill.',
+      historySaved:'Saved to history',
+      confirmLoadHistory:'This will replace your current bill with the one from history. Continue?',
+      delAriaShort:'Delete',
+
+      qrTitle:'PromptPay QR', qrGiveTo:'For ', qrScanTransferTo:' to scan and pay ', qrPayerFallback:'the payer',
+      qrNote:'Scan with any PromptPay-enabled banking app — the amount fills in automatically.',
+      qrFail:'Couldn\'t generate the QR code. Try refreshing the page.',
+
+      savedNote:'Saved', savedTabOnlyNote:'Only saved for this tab',
+
+      canvasTitleFallback:'SplitBill', canvasEachPays:'Each person pays',
+      canvasPayerSuffix:'  (paid the shop)', canvasPaidSuffix:'  (collected)',
+      dateLocale:'en-US'
+    }
+  };
+
+  var LANG = 'th';
+  function t(key) { var v = (TXT[LANG] || TXT.th)[key]; return v === undefined ? key : v; }
+
+  function applyStaticI18n() {
+    document.documentElement.lang = LANG;
+    document.title = t('titleTag');
+    Array.prototype.forEach.call(document.querySelectorAll('[data-t]'), function (el) {
+      el.innerHTML = t(el.getAttribute('data-t'));
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-t-ph]'), function (el) {
+      el.placeholder = t(el.getAttribute('data-t-ph'));
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#langSeg button'), function (b) {
+      b.classList.toggle('on', b.getAttribute('data-lang') === LANG);
+    });
+  }
+
+  /* ── ยูทิลิตี้ ─────────────────────────────────────────── */
+  var TONES = ['#6FB3A0','#E8B04B','#D98E9E','#8FBF6B','#8A9BE0','#E9944F','#D6705F','#C9BFA8','#6FA8C4','#A98AD1'];
+  function uid(){ return Math.random().toString(36).slice(2,9); }
+  function num(v){ var n = parseFloat(String(v == null ? '' : v).replace(/,/g,'')); return isFinite(n) ? n : 0; }
+  function money(n){
+    return (Math.round((n + Number.EPSILON) * 100) / 100)
+      .toLocaleString(LANG === 'en' ? 'en-US' : 'th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c];
+    });
+  }
+  function tone(p){ return TONES[p.tone % TONES.length]; }
+  function initials(n){ return esc(String(n || '?').trim().slice(0, 2)); }
+  function fmtDate(d){ return d.toLocaleDateString(t('dateLocale'), { day:'numeric', month:'short', year:'numeric' }); }
+
+  /* ── ที่เก็บข้อมูล (localStorage + สำรองในหน่วยความจำ) ── */
+  var mem = {};
+  var store = {
+    get: function (k) { try { return localStorage.getItem(k); } catch (e) { return mem[k] || null; } },
+    set: function (k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { mem[k] = v; return false; } }
+  };
+
+  /* ── สถานะ ─────────────────────────────────────────────── */
+  var BLANK = {
+    billName:'มื้อนี้', people:[], items:[],
+    vatPct:'7', servicePct:'0', discountVal:'0', discountMode:'amt',
+    deliveryVal:'0', deliveryMode:'equal', roundStep:'1', payerId:'',
+    promptpayId:'', paid:{}
+  };
+  var S = JSON.parse(JSON.stringify(BLANK));
+  var UI = { tab:'bill', openPerson:null, editPerson:null, copied:false };
+  function digitsOnly(s) { return String(s || '').replace(/[^0-9]/g, ''); }
+
+  var DEMO = {
+    billName:'ร้านหมูกระทะหลังหอ',
+    people:[
+      { id:'p1', name:'ก้อง',  tone:0 },
+      { id:'p2', name:'ไอซ์',  tone:1 },
+      { id:'p3', name:'พลอย',  tone:2 },
+      { id:'p4', name:'เบียร์', tone:3 }
+    ],
+    items:[
+      { id:'i1', name:'บุฟเฟต์หมูกระทะ', qty:'4', price:'299', sharedBy:[] },
+      { id:'i2', name:'เบียร์ขวดใหญ่',   qty:'3', price:'160', sharedBy:['p1','p4'] },
+      { id:'i3', name:'น้ำเปล่า',        qty:'2', price:'20',  sharedBy:['p2','p3'] },
+      { id:'i4', name:'ซีฟู้ดเพิ่ม',      qty:'1', price:'180', sharedBy:['p3'] }
+    ],
+    vatPct:'7', servicePct:'10', discountVal:'0', discountMode:'amt',
+    deliveryVal:'0', deliveryMode:'equal', roundStep:'1', payerId:'p1',
+    promptpayId:'0812345678', paid:{}
+  };
+
+  /* ── การคำนวณ ──────────────────────────────────────────── */
+  function settleInfo(c) {
+    var others = c.shares.filter(function (s) { return s.id !== S.payerId; });
+    var owedTotal = others.reduce(function (t, s) { return t + s.rounded; }, 0);
+    var paidCount = others.filter(function (s) { return S.paid[s.id]; }).length;
+    var owedLeft = others.reduce(function (t, s) { return S.paid[s.id] ? t : t + s.rounded; }, 0);
+    return {
+      others: others, owedTotal: owedTotal, paidCount: paidCount, owedLeft: owedLeft,
+      complete: others.length > 0 && paidCount === others.length
+    };
+  }
+
+  function calc() {
+    var ids = S.people.map(function (p) { return p.id; });
+    var n = ids.length;
+
+    var rows = S.items.map(function (it) {
+      var o = { id:it.id, name:it.name, qty:it.qty, sharedBy:it.sharedBy };
+      o.total = num(it.price) * (num(it.qty) || 1);
+      return o;
+    });
+    var subtotal = rows.reduce(function (s, r) { return s + r.total; }, 0);
+
+    var discount = Math.min(
+      S.discountMode === 'pct' ? subtotal * num(S.discountVal) / 100 : num(S.discountVal),
+      subtotal
+    );
+    var net = subtotal - discount;
+    var service = net * num(S.servicePct) / 100;
+    var vat = (net + service) * num(S.vatPct) / 100;
+    var delivery = num(S.deliveryVal);
+    var grand = net + service + vat + delivery;
+
+    var base = {}, lines = {};
+    ids.forEach(function (id) { base[id] = 0; lines[id] = []; });
+
+    rows.forEach(function (r) {
+      var use = (r.sharedBy || []).filter(function (x) { return ids.indexOf(x) > -1; });
+      if (!use.length) use = ids;
+      if (!use.length) return;
+      var each = r.total / use.length;
+      use.forEach(function (id) {
+        base[id] += each;
+        lines[id].push({ name: r.name || t('unnamedItem'), amount: each, split: use.length });
+      });
+    });
+
+    var step = num(S.roundStep);
+    var shares = S.people.map(function (p) {
+      var ratio = subtotal > 0 ? base[p.id] / subtotal : (n ? 1 / n : 0);
+      var dis = discount * ratio, svc = service * ratio, tax = vat * ratio;
+      var del = S.deliveryMode === 'equal' ? (n ? delivery / n : 0) : delivery * ratio;
+      var exact = base[p.id] - dis + svc + tax + del;
+      var rounded = step > 0 ? Math.ceil(exact / step) * step : exact;
+      return {
+        id:p.id, name:p.name, tone:p.tone, lines:lines[p.id],
+        discount:dis, service:svc, vat:tax, delivery:del, exact:exact, rounded:rounded
+      };
+    });
+
+    var collected = shares.reduce(function (s, x) { return s + x.rounded; }, 0);
+    var unnamed = rows.filter(function (r) { return !String(r.name).trim() && r.total > 0; }).length;
+
+    return {
+      rows:rows, subtotal:subtotal, discount:discount, service:service, vat:vat,
+      delivery:delivery, grand:grand, shares:shares, collected:collected,
+      over:collected - grand, n:n, unnamed:unnamed
+    };
+  }
+
+  /* ── การแสดงผล ─────────────────────────────────────────── */
+  var $ = function (s) { return document.querySelector(s); };
+
+  function renderChips() {
+    var html = S.people.map(function (p) {
+      var t2 = tone(p);
+      var body = UI.editPerson === p.id
+        ? '<input class="chip-inp" data-edit="' + p.id + '" value="' + esc(p.name) + '">'
+        : '<button class="chip-name" data-act="edit-person" data-pid="' + p.id + '">' + esc(p.name) + ic('pencil', 11) + '</button>';
+      return '<div class="chip" style="border-color:' + t2 + '55">' +
+        '<span class="dot" style="background:' + t2 + '">' + initials(p.name) + '</span>' + body +
+        '<button class="chip-x" data-act="del-person" data-pid="' + p.id + '" aria-label="' + t('delAria') + esc(p.name) + '">' + ic('x', 13) + '</button></div>';
+    }).join('');
+    $('#chips').innerHTML = html;
+    $('#peopleCount').textContent = S.people.length + t('peopleSuffix');
+    $('#peopleHint').hidden = S.people.length > 0;
+
+    if (UI.editPerson) {
+      var el = document.querySelector('[data-edit="' + UI.editPerson + '"]');
+      if (el) { el.focus(); el.select(); }
+    }
+  }
+
+  function itemHTML(it, idx) {
+    var total = num(it.price) * (num(it.qty) || 1);
+    var isAll = !it.sharedBy.length;
+    var active = isAll ? S.people.map(function (p) { return p.id; }) : it.sharedBy;
+
+    var chips = S.people.map(function (p) {
+      var on = active.indexOf(p.id) > -1, tn = tone(p);
+      var style = on ? ' style="background:' + tn + '22;border-color:' + tn + ';color:' + tn + '"' : '';
+      var dstyle = ' style="background:' + (on ? tn : 'transparent') + ';border-color:' + tn + '"';
+      return '<button class="sc' + (on ? ' on' : '') + '" data-act="toggle-share" data-id="' + it.id + '" data-pid="' + p.id + '"' + style + '>' +
+        '<span class="sc-dot"' + dstyle + '></span>' + esc(p.name) + '</button>';
+    }).join('');
+
+    return '<div class="item" data-item="' + it.id + '">' +
+      '<div class="item-top">' +
+        '<span class="item-no">' + String(idx + 1).padStart(2, '0') + '</span>' +
+        '<input class="inp item-name" data-f="itemName" data-id="' + it.id + '" value="' + esc(it.name) + '" placeholder="' + t('itemNamePh') + '">' +
+        '<button class="iconbtn danger" data-act="del-item" data-id="' + it.id + '" aria-label="' + t('delItemAria') + '">' + ic('trash', 15) + '</button>' +
+      '</div>' +
+      '<div class="item-mid">' +
+        '<label class="mini"><span>' + t('qty') + '</span><input class="inp num" inputmode="decimal" data-f="itemQty" data-id="' + it.id + '" value="' + esc(it.qty) + '"></label>' +
+        '<label class="mini"><span>' + t('unitPrice') + '</span><input class="inp num" inputmode="decimal" data-f="itemPrice" data-id="' + it.id + '" value="' + esc(it.price) + '" placeholder="0.00"></label>' +
+        '<div class="mini right"><span>' + t('total') + '</span><div class="item-total" data-total="' + it.id + '">฿' + money(total) + '</div></div>' +
+      '</div>' +
+      '<div class="item-share">' +
+        '<div class="share-l">' + t('whoEats') +
+          '<button class="allbtn' + (isAll ? ' on' : '') + '" data-act="share-all" data-id="' + it.id + '">' + t('allBtn') + '</button>' +
+          (active.length && total > 0 ? '<span class="perhead" data-perhead="' + it.id + '">' + t('perHead') + money(total / active.length) + '</span>' : '<span class="perhead" data-perhead="' + it.id + '"></span>') +
+        '</div>' +
+        '<div class="share-chips">' + chips + '</div>' +
+        (active.length === 0 ? '<div class="warn-s">' + t('noOneSelected') + '</div>' : '') +
+      '</div></div>';
+  }
+
+  function renderItems() {
+    var w = $('#itemsWrap');
+    if (!S.items.length) {
+      w.innerHTML = '<div class="empty"><p>' + t('emptyItemsTitle') + '</p>' +
+        '<span>' + t('emptyItemsSub') + '</span>' +
+        '<button class="primary" data-act="add-item"' + (S.people.length ? '' : ' disabled') + '>' + ic('plus', 16) + ' ' + t('addFirstItem') + '</button>' +
+        (S.people.length ? '' : '<span class="warn-s">' + t('needPeopleFirst') + '</span>') + '</div>';
+      return;
+    }
+    w.innerHTML = '<div class="items">' + S.items.map(itemHTML).join('') + '</div>' +
+      '<button class="dashed" data-act="add-item">' + ic('plus', 16) + ' ' + t('addItem') + '</button>';
+  }
+
+  function segHTML(key, opts) {
+    return opts.map(function (o) {
+      return '<button class="' + (S[key] === o[0] ? 'on' : '') + '" data-act="set" data-k="' + key + '" data-v="' + o[0] + '">' + o[1] + '</button>';
+    }).join('');
+  }
+
+  function renderCharges() {
+    $('#discountSeg').innerHTML = segHTML('discountMode', [['amt', t('discAmt')], ['pct', t('discPct')]]);
+    $('#roundSeg').innerHTML = segHTML('roundStep', [['0', t('noRound')], ['1', t('roundBaht')], ['5', t('round5')], ['10', t('round10')]]);
+
+    $('#deliveryOpt').innerHTML = num(S.deliveryVal) > 0
+      ? '<span class="opt-label">' + t('deliveryHow') + '</span><div class="seg">' +
+        segHTML('deliveryMode', [['equal', t('splitEqual')], ['ratio', t('splitRatio')]]) + '</div>'
+      : '';
+
+    $('#payerOpt').innerHTML = S.people.length
+      ? '<span class="opt-label">' + t('whoPaysUpfront') + '</span><div class="payers">' + S.people.map(function (p) {
+          var on = S.payerId === p.id;
+          return '<button class="payer' + (on ? ' on' : '') + '" data-act="set-payer" data-pid="' + p.id + '"' +
+            (on ? ' style="border-color:' + tone(p) + ';color:' + tone(p) + '"' : '') + '>' + esc(p.name) + '</button>';
+        }).join('') + '</div>'
+      : '';
+
+    if (S.people.length) {
+      var d = digitsOnly(S.promptpayId);
+      var bad = d.length > 0 && d.length !== 10 && d.length !== 13;
+      $('#ppidOpt').innerHTML =
+        '<span class="opt-label">' + (S.payerId ? t('ppidLabelPayer') : t('ppidLabelReceiver')) + '</span>' +
+        '<input class="inp" data-f="promptpayId" placeholder="' + t('ppidPh') + '" value="' + esc(S.promptpayId) + '">' +
+        '<div class="field-note' + (bad ? ' bad' : '') + '">' +
+          (bad ? t('ppidBad') : t('ppidOk')) +
+        '</div>';
+    } else {
+      $('#ppidOpt').innerHTML = '';
+    }
+  }
+
+  function personLineHTML(s, open, isPayer) {
+    var tn = TONES[s.tone % TONES.length];
+    var paid = !!S.paid[s.id];
+    var chk = isPayer ? '<span style="width:17px" aria-hidden="true"></span>' :
+      '<input type="checkbox" class="paidchk" data-act="toggle-paid" data-pid="' + s.id + '"' + (paid ? ' checked' : '') + ' aria-label="' + esc(s.name) + t('paidAria') + '">';
+    var head = '<div class="pl-head">' + chk +
+      '<button class="pl-headbtn" data-act="person-line" data-pid="' + s.id + '">' +
+      '<span class="dot sm" style="background:' + tn + '">' + initials(s.name) + '</span>' +
+      '<span class="pl-name' + (paid && !isPayer ? ' ispaid' : '') + '">' + esc(s.name) + (isPayer ? '<em class="tagpay">' + t('payerTag') + '</em>' : (paid ? '<em class="tagpay">' + t('paidTag') + '</em>' : '')) + '</span>' +
+      '<i class="leader"></i><b class="pl-amt' + (paid && !isPayer ? ' ispaid' : '') + '">฿' + money(s.rounded) + '</b>' + ic(open ? 'up' : 'down', 14) + '</button></div>';
+
+    if (!open) return '<div class="pl">' + head + '</div>';
+
+    var rows = s.lines.length
+      ? s.lines.map(function (l) {
+          return '<div class="pl-row"><span>' + esc(l.name) + (l.split > 1 ? '<em>' + t('splitLabel')(l.split) + '</em>' : '') +
+            '</span><i class="leader"></i><b>' + money(l.amount) + '</b></div>';
+        }).join('')
+      : '<div class="pl-none">' + t('noItemsEaten') + '</div>';
+
+    function add(label, val, cls) {
+      return val > 0 ? '<div class="pl-row"><span>' + label + '</span><i class="leader"></i><b class="' + (cls || '') + '">' +
+        (cls === 'good' ? '−' : '') + money(val) + '</b></div>' : '';
+    }
+
+    var extra = add(t('discountRow'), s.discount, 'good') + add(t('serviceRow'), s.service) + add(t('vatRow'), s.vat) + add(t('deliveryRow'), s.delivery);
+    var diff = s.rounded - s.exact;
+    var ppidDigits = digitsOnly(S.promptpayId);
+    var qrBtn = (!isPayer && (ppidDigits.length === 10 || ppidDigits.length === 13))
+      ? '<button class="qrbtn" data-act="show-qr" data-pid="' + s.id + '">' + ic('grid', 13) + ' ' + t('showQrFor') + esc(s.name) + t('showQrScan') + '</button>'
+      : '';
+
+    return '<div class="pl open">' + head + '<div class="pl-body">' + rows + extra +
+      '<div class="pl-row sum"><span>' + t('exactAmt') + '</span><i class="leader"></i><b>' + money(s.exact) + '</b></div>' +
+      (Math.abs(diff) >= 0.005 ? '<div class="pl-row"><span>' + t('roundUp') + '</span><i class="leader"></i><b class="warn-t">+' + money(diff) + '</b></div>' : '') +
+      qrBtn +
+      '</div></div>';
+  }
+
+  function srow(label, value, good) {
+    return '<div class="srow"><span>' + label + '</span><i></i><b' + (good ? ' class="good"' : '') + '>' +
+      (value < 0 ? '−' : '') + '฿' + money(Math.abs(value)) + '</b></div>';
+  }
+
+  function renderSlip(c) {
+    var payer = null;
+    S.people.forEach(function (p) { if (p.id === S.payerId) payer = p; });
+
+    var head = '<div class="slip-top"></div>' +
+      '<div class="slip-head"><div class="slip-title">' + esc(S.billName || t('billFallback')) + '</div>' +
+      '<div class="slip-meta">' + fmtDate(new Date()) +
+      ' · ' + c.n + t('peopleSuffix') + '</div></div>' +
+      '<div class="slip-total"><span>' + t('grandTotal') + '</span><strong>฿' + money(c.grand) + '</strong></div>' +
+      '<div class="rule"></div><div class="slip-rows">' +
+        srow(t('foodTotal'), c.subtotal) +
+        (c.discount > 0 ? srow(t('discountRow'), -c.discount, true) : '') +
+        (c.service > 0 ? srow(t('serviceRow') + ' ' + num(S.servicePct) + '%', c.service) : '') +
+        (c.vat > 0 ? srow(t('vatRow') + ' ' + num(S.vatPct) + '%', c.vat) : '') +
+        (c.delivery > 0 ? srow(t('deliveryRow'), c.delivery) : '') +
+      '</div><div class="rule dash"></div>';
+
+    var body;
+    if (!c.n) {
+      body = '<div class="slip-empty">' + t('slipEmptyTitle') + '<br><span>' + t('slipEmptySub') + '</span></div>';
+    } else {
+      var si = settleInfo(c);
+
+      var stampHTML = '';
+      if (payer && si.others.length) {
+        if (si.complete) {
+          stampHTML = '<div class="stamp good"><span class="stamp-l">' + t('stampComplete') + '</span>' +
+            '<span class="stamp-n" style="color:' + tone(payer) + '">' + esc(payer.name) + '</span>' +
+            ic('check', 14) + '<span class="stamp-a">฿' + money(si.owedTotal) + '</span></div>';
+        } else {
+          stampHTML = '<div class="stamp"><span class="stamp-l">' + (si.paidCount > 0 ? t('stampLeft') : t('stampFresh')) + '</span>' +
+            '<span class="stamp-n" style="color:' + tone(payer) + '">' + esc(payer.name) + '</span>' +
+            ic('right', 14) + '<span class="stamp-a">฿' + money(si.paidCount > 0 ? si.owedLeft : si.owedTotal) + '</span></div>';
+        }
+      }
+
+      body = '<div class="slip-label">' + t('eachPays') + '</div><div class="slip-people">' +
+        c.shares.map(function (s) { return personLineHTML(s, UI.openPerson === s.id, s.id === S.payerId); }).join('') +
+        '</div>' +
+        (Math.abs(c.over) >= 0.005
+          ? '<div class="overflow-note">' + t('overflowNote')(money(c.collected), money(c.over), payer ? esc(payer.name) : '') + '</div>' : '') +
+        (c.unnamed > 0 ? '<div class="warn">' + ic('alert', 14) + ' ' + t('unnamedWarn')(c.unnamed) + '</div>' : '') +
+        (si.others.length ? '<div class="settle-line">' + t('settleLine')(si.paidCount, si.others.length) +
+          (si.complete ? t('settleComplete') : '') + '</div>' : '') +
+        stampHTML;
+    }
+
+    var dis = c.n ? '' : ' disabled';
+    var actions = '<div class="slip-actions">' +
+      '<button class="primary wide" data-act="copy" data-detail="0"' + dis + '>' +
+        (UI.copied ? ic('check', 16) + ' ' + t('copied') : ic('copy', 16) + ' ' + t('copySummary')) + '</button>' +
+      '<div class="row2">' +
+        '<button class="ghost" data-act="copy" data-detail="1"' + dis + '>' + t('copyDetailed') + '</button>' +
+        '<button class="ghost" data-act="save-image"' + dis + '>' + ic('image', 14) + ' ' + t('saveImage') + '</button>' +
+      '</div>' +
+      '<div class="row2">' +
+        '<button class="ghost" data-act="open-xtab"' + dis + '>' + ic('grid', 14) + ' ' + t('openXtab') + '</button>' +
+        '<button class="ghost" data-act="save-history"' + dis + '>' + ic('history', 14) + ' ' + t('saveHistory') + '</button>' +
+      '</div>' +
+      '</div><div class="slip-bottom"></div>';
+
+    $('#slip').innerHTML = head + body + actions;
+  }
+
+  function refresh() {
+    var c = calc();
+    $('#itemsTotal').textContent = '฿' + money(c.subtotal);
+    $('#dockTotal').textContent = '฿' + money(c.grand);
+    var badge = $('#tabBadge');
+    badge.hidden = c.n === 0;
+    badge.textContent = c.n;
+    renderSlip(c);
+    save();
+    return c;
+  }
+
+  function renderAll() {
+    applyStaticI18n();
+    $('[data-f="billName"]').value = S.billName;
+    ['vatPct','servicePct','discountVal','deliveryVal'].forEach(function (k) {
+      var el = document.querySelector('[data-f="' + k + '"]');
+      if (el) el.value = S[k];
+    });
+    renderChips();
+    renderItems();
+    renderCharges();
+    applyTab();
+    refresh();
+  }
+
+  function applyTab() {
+    var wide = window.matchMedia('(min-width:960px)').matches;
+    $('#colMain').classList.toggle('m-hide', !wide && UI.tab !== 'bill');
+    $('#colSlip').classList.toggle('m-hide', !wide && UI.tab !== 'sum');
+    Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (b) {
+      b.classList.toggle('on', b.getAttribute('data-tab') === UI.tab);
+    });
+    $('#dockBtn').textContent = UI.tab === 'bill' ? t('dockViewSum') : t('dockBackBill');
+  }
+
+  /* ── ภาษา: สลับและจำค่า ────────────────────────────────── */
+  function setLang(lang) {
+    if (lang !== 'th' && lang !== 'en') return;
+    LANG = lang;
+    store.set('splitbill:lang', lang);
+    closeModal();
+    renderAll();
+  }
+
+  /* ── บันทึกอัตโนมัติ ───────────────────────────────────── */
+  var saveTimer = null;
+  function save() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () {
+      var ok = store.set('splitbill:v1', JSON.stringify(S));
+      var note = $('#saveNote');
+      note.textContent = ok ? t('savedNote') : t('savedTabOnlyNote');
+      if (ok) setTimeout(function () { note.textContent = ''; }, 1600);
+    }, 600);
+  }
+  function load() {
+    try {
+      var raw = store.get('splitbill:v1');
+      if (raw) {
+        var d = JSON.parse(raw);
+        Object.keys(BLANK).forEach(function (k) { if (d[k] !== undefined) S[k] = d[k]; });
+      }
+    } catch (e) { /* ข้อมูลเก่าเสีย — เริ่มบิลใหม่ */ }
+    try {
+      var l = store.get('splitbill:lang');
+      if (l === 'th' || l === 'en') LANG = l;
+    } catch (e) { /* ใช้ค่าเริ่มต้น */ }
+  }
+
+  /* ── การกระทำ ──────────────────────────────────────────── */
+  function addPerson(raw) {
+    var name = String(raw || '').trim();
+    if (!name) return;
+    S.people.push({ id: uid(), name: name, tone: S.people.length % TONES.length });
+    if (!S.payerId) S.payerId = S.people[S.people.length - 1].id;
+    $('#newPerson').value = '';
+    renderChips(); renderItems(); renderCharges(); refresh();
+    $('#newPerson').focus();
+  }
+
+  function delPerson(id) {
+    S.people = S.people.filter(function (p) { return p.id !== id; });
+    S.items.forEach(function (it) {
+      it.sharedBy = it.sharedBy.filter(function (x) { return x !== id; });
+    });
+    if (S.payerId === id) S.payerId = S.people.length ? S.people[0].id : '';
+    if (UI.openPerson === id) UI.openPerson = null;
+    if (UI.editPerson === id) UI.editPerson = null;
+    delete S.paid[id];
+    renderChips(); renderItems(); renderCharges(); refresh();
+  }
+
+  function commitEdit(el) {
+    if (!UI.editPerson) return;
+    var id = UI.editPerson, v = String(el.value || '').trim();
+    UI.editPerson = null;
+    S.people.forEach(function (p) { if (p.id === id && v) p.name = v; });
+    renderChips(); renderItems(); renderCharges(); refresh();
+  }
+
+  function addItem() {
+    var id = uid();
+    S.items.push({ id: id, name:'', qty:'1', price:'', sharedBy: [] });
+    renderItems(); refresh();
+    var el = document.querySelector('[data-f="itemName"][data-id="' + id + '"]');
+    if (el) el.focus();
+  }
+
+  function replaceItem(id) {
+    var idx = -1;
+    S.items.forEach(function (it, i) { if (it.id === id) idx = i; });
+    if (idx < 0) return;
+    var node = document.querySelector('[data-item="' + id + '"]');
+    if (node) node.outerHTML = itemHTML(S.items[idx], idx);
+  }
+
+  function loadState(obj) {
+    S = JSON.parse(JSON.stringify(obj));
+    UI.openPerson = null; UI.editPerson = null;
+    renderAll();
+  }
+
+  /* ── ข้อความสำหรับส่งต่อ ───────────────────────────────── */
+  function buildText(detailed) {
+    var c = calc(), payer = null;
+    S.people.forEach(function (p) { if (p.id === S.payerId) payer = p; });
+    var L = [t('billEmoji') + (S.billName || t('billFallback')), t('sumLine')(money(c.grand), c.n), '————————————'];
+    c.shares.forEach(function (s) {
+      L.push(s.name + '  ฿' + money(s.rounded));
+      if (detailed) {
+        s.lines.forEach(function (l) {
+          L.push('   · ' + l.name + (l.split > 1 ? t('splitLabel')(l.split) : '') + '  ' + money(l.amount));
+        });
+        if (s.discount) L.push('   · ' + t('discountRow') + '  -' + money(s.discount));
+        if (s.service) L.push('   · ' + t('serviceRow') + '  ' + money(s.service));
+        if (s.vat) L.push('   · ' + t('vatRow') + '  ' + money(s.vat));
+        if (s.delivery) L.push('   · ' + t('deliveryRow') + '  ' + money(s.delivery));
+      }
+    });
+    L.push('————————————');
+    if (payer) L.push(t('transferOk')(payer.name));
+    return L.join('\n');
+  }
+
+  function openModal(html, opts) {
+    var box = $('#modalBox');
+    box.className = 'modal-box' + (opts && opts.wide ? ' wide' : '');
+    box.innerHTML = html;
+    $('#modal').hidden = false;
+    var af = box.querySelector('[data-autofocus]');
+    if (af) { af.focus(); if (af.select) af.select(); }
+  }
+  function closeModal() { $('#modal').hidden = true; }
+
+  function fallbackCopy(text) {
+    openModal(
+      '<div class="modal-head"><strong>' + t('copyThisText') + '</strong>' +
+      '<button class="iconbtn" data-act="close-modal">' + ic('x', 16) + '</button></div>' +
+      '<textarea class="modal-ta" readonly data-autofocus>' + esc(text) + '</textarea>' +
+      '<p class="modal-note">' + t('copyFallbackNote') + '</p>'
+    );
+  }
+
+  function doCopy(detailed) {
+    var text = buildText(detailed);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        UI.copied = true; refresh();
+        setTimeout(function () { UI.copied = false; refresh(); }, 1800);
+      }, function () { fallbackCopy(text); });
+    } else {
+      fallbackCopy(text);
+    }
+  }
+
+  /* ── ตาราง Cross-tabulation ────────────────────────────── */
+  function buildXTabHTML() {
+    var c = calc();
+    if (!c.n) {
+      return '<div class="modal-head"><strong>' + t('xtabTitle') + '</strong>' +
+        '<button class="iconbtn" data-act="close-modal">' + ic('x', 16) + '</button></div>' +
+        '<div class="hist-empty">' + t('xtabNoData') + '</div>';
+    }
+    var ppl = S.people;
+    var th = '<th>' + t('xtabItemCol') + '</th>' + ppl.map(function (p) {
+      return '<th style="color:' + tone(p) + '">' + esc(p.name) + '</th>';
+    }).join('') + '<th>' + t('xtabTotalCol') + '</th><th>' + t('xtabSplitCol') + '</th>';
+
+    var itemRows = c.rows.map(function (r) {
+      var use = (r.sharedBy || []).length ? r.sharedBy : ppl.map(function (p) { return p.id; });
+      var cells = ppl.map(function (p) {
+        if (use.indexOf(p.id) === -1) return '<td class="amt dim">·</td>';
+        return '<td class="amt">' + money(r.total / use.length) + '</td>';
+      }).join('');
+      var qty = num(r.qty) || 1;
+      return '<tr><td class="name itname">' + esc(r.name || t('unnamedItem')) +
+        (qty !== 1 ? '<span class="sub">x' + qty + '</span>' : '') + '</td>' +
+        cells + '<td class="amt">' + money(r.total) + '</td><td class="amt dim">' + use.length + '</td></tr>';
+    }).join('');
+
+    function chargeRow(label, perPersonFn, totalVal, neg) {
+      if (Math.abs(totalVal) < 0.005) return '';
+      var cells = ppl.map(function (p) {
+        var s = c.shares.filter(function (x) { return x.id === p.id; })[0];
+        var v = s ? perPersonFn(s) : 0;
+        return '<td class="amt' + (neg ? ' neg' : '') + '">' + (neg && v > 0 ? '−' : '') + money(v) + '</td>';
+      }).join('');
+      return '<tr class="charge"><td class="name">' + label + '</td>' + cells +
+        '<td class="amt' + (neg ? ' neg' : '') + '">' + (neg ? '−' : '') + money(totalVal) + '</td><td></td></tr>';
+    }
+
+    var chargeRows =
+      chargeRow(t('discountRow'), function (s) { return s.discount; }, c.discount, true) +
+      chargeRow(t('serviceRow'), function (s) { return s.service; }, c.service) +
+      chargeRow(t('vatRow'), function (s) { return s.vat; }, c.vat) +
+      chargeRow(t('deliveryRow'), function (s) { return s.delivery; }, c.delivery);
+
+    var exactRow = '<tr class="charge"><td class="name">' + t('xtabNetRow') + '</td>' +
+      ppl.map(function (p) {
+        var s = c.shares.filter(function (x) { return x.id === p.id; })[0];
+        return '<td class="amt">' + money(s ? s.exact : 0) + '</td>';
+      }).join('') + '<td class="amt">' + money(c.grand) + '</td><td></td></tr>';
+
+    var totalRow = '<tr class="total"><td>' + t('xtabCollectedRow') + '</td>' +
+      ppl.map(function (p) {
+        var s = c.shares.filter(function (x) { return x.id === p.id; })[0];
+        return '<td class="amt">฿' + money(s ? s.rounded : 0) + '</td>';
+      }).join('') + '<td class="amt">฿' + money(c.collected) + '</td><td></td></tr>';
+
+    var table = '<div class="xtab-wrap"><table class="xtab"><thead><tr>' + th + '</tr></thead><tbody>' +
+      itemRows + chargeRows + exactRow + totalRow + '</tbody></table></div>';
+
+    return '<div class="modal-head"><strong>' + t('xtabTitle') +
+      '<small>' + esc(S.billName || t('billFallback')) + t('xtabScrollHint') + '</small></strong>' +
+      '<button class="iconbtn" data-act="close-modal">' + ic('x', 16) + '</button></div>' +
+      table +
+      '<div class="xtab-legend"><span>' + t('xtabLegendDot') + '</span><span>' +
+      t('xtabLegendRound')(num(S.roundStep)) + '</span></div>';
+  }
+
+  /* ── ประวัติบิล ────────────────────────────────────────── */
+  function loadHistory() {
+    try { return JSON.parse(store.get('splitbill:history') || '[]'); } catch (e) { return []; }
+  }
+  function saveHistoryList(list) { store.set('splitbill:history', JSON.stringify(list)); }
+
+  function buildHistoryHTML() {
+    var list = loadHistory().slice().sort(function (a, b) { return b.savedAt - a.savedAt; });
+    var rows = list.length ? list.map(function (h) {
+      return '<div class="histitem">' +
+        '<button class="histitem-b" data-act="load-history" data-hid="' + h.id + '">' +
+          '<div class="histitem-name">' + esc(h.billName || t('noBillName')) + '</div>' +
+          '<div class="histitem-meta">' + fmtDate(new Date(h.savedAt)) +
+          ' · ' + h.n + t('peopleSuffix') + '</div></button>' +
+        '<span class="histitem-amt">฿' + money(h.grand) + '</span>' +
+        '<button class="iconbtn danger" data-act="del-history" data-hid="' + h.id + '" aria-label="' + t('delAriaShort') + '">' + ic('trash2', 15) + '</button>' +
+      '</div>';
+    }).join('') : '<div class="hist-empty">' + t('noHistory') + '<br><span style="font-size:12px">' + t('noHistorySub') + '</span></div>';
+
+    return '<div class="modal-head"><strong>' + t('historyTitle') + '</strong>' +
+      '<button class="iconbtn" data-act="close-modal">' + ic('x', 16) + '</button></div>' +
+      '<div class="histlist">' + rows + '</div>';
+  }
+
+  function saveCurrentToHistory() {
+    var c = calc();
+    if (!c.n) return;
+    var list = loadHistory();
+    list.push({ id: uid(), billName: S.billName, savedAt: Date.now(), grand: c.grand, n: c.n, snapshot: S });
+    saveHistoryList(list);
+    var note = $('#saveNote');
+    note.textContent = t('historySaved');
+    setTimeout(function () { note.textContent = ''; }, 1800);
+  }
+
+  function loadFromHistory(id) {
+    var list = loadHistory();
+    var h = list.filter(function (x) { return x.id === id; })[0];
+    if (!h) return;
+    if (calc().n > 0 && !confirm(t('confirmLoadHistory'))) return;
+    closeModal();
+    loadState(h.snapshot);
+  }
+
+  function delFromHistory(id) {
+    saveHistoryList(loadHistory().filter(function (x) { return x.id !== id; }));
+    openModal(buildHistoryHTML(), { wide:false });
+  }
+
+  /* ── QR พร้อมเพย์ (encoder ฝังในไฟล์ — ไม่พึ่ง CDN, MIT license) ── */
+  function crc16(str) {
+    var crc = 0xFFFF;
+    for (var i = 0; i < str.length; i++) {
+      crc ^= (str.charCodeAt(i) << 8);
+      for (var j = 0; j < 8; j++) {
+        crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) & 0xFFFF : (crc << 1) & 0xFFFF;
+      }
+    }
+    return crc.toString(16).toUpperCase().padStart(4, '0');
+  }
+  function tlv(id, value) { return id + String(value.length).padStart(2, '0') + value; }
+  function promptpayFormatTarget(digits) {
+    if (digits.length >= 13) return digits;
+    return ('0000000000000' + ('66' + digits.replace(/^0/, ''))).slice(-13);
+  }
+  function buildPromptPayPayload(idDigits, amount) {
+    var targetType = idDigits.length >= 15 ? '03' : idDigits.length >= 13 ? '02' : '01';
+    var merchant = tlv('00', 'A000000677010111') + tlv(targetType, promptpayFormatTarget(idDigits));
+    var parts = [
+      tlv('00', '01'),
+      tlv('01', amount ? '12' : '11'),
+      tlv('29', merchant),
+      tlv('58', 'TH'),
+      tlv('53', '764')
+    ];
+    if (amount) parts.push(tlv('54', amount.toFixed(2)));
+    var body = parts.join('') + '6304';
+    return body + crc16(body);
+  }
+
+  function drawQrToCanvas(canvas, text) {
+    if (!window.QRCore) return false;
+    var qr = window.QRCore.create(text, { errorCorrectionLevel: 'M' });
+    var size = qr.modules.size, data = qr.modules.data;
+    var scale = 7, margin = 4 * scale;
+    var W = size * scale + margin * 2;
+    var dpr = window.devicePixelRatio || 1;
+    canvas.width = W * dpr; canvas.height = W * dpr;
+    canvas.style.width = W + 'px'; canvas.style.height = W + 'px';
+    var ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, W, W);
+    ctx.fillStyle = '#000000';
+    for (var y = 0; y < size; y++) {
+      for (var x = 0; x < size; x++) {
+        if (data[y * size + x]) ctx.fillRect(margin + x * scale, margin + y * scale, scale, scale);
+      }
+    }
+    return true;
+  }
+
+  function showQrModal(personId) {
+    var c = calc();
+    var s = c.shares.filter(function (x) { return x.id === personId; })[0];
+    if (!s) return;
+    var digits = digitsOnly(S.promptpayId);
+    if (digits.length !== 10 && digits.length !== 13) return;
+    var payerObj = null;
+    S.people.forEach(function (p) { if (p.id === S.payerId) payerObj = p; });
+
+    openModal(
+      '<div class="modal-head"><strong>' + t('qrTitle') + '</strong>' +
+      '<button class="iconbtn" data-act="close-modal">' + ic('x', 16) + '</button></div>' +
+      '<div class="qr-pop">' +
+        '<canvas class="qr-canvas" id="qrCanvas"></canvas>' +
+        '<div class="qr-amt">฿' + money(s.rounded) + '</div>' +
+        '<div class="qr-who">' + t('qrGiveTo') + '<b>' + esc(s.name) + '</b>' + t('qrScanTransferTo') + (payerObj ? esc(payerObj.name) : t('qrPayerFallback')) + '</div>' +
+      '</div>' +
+      '<p class="modal-note">' + t('qrNote') + '</p>'
+    );
+    var canvas = document.getElementById('qrCanvas');
+    var payload = buildPromptPayPayload(digits, s.rounded);
+    var ok = drawQrToCanvas(canvas, payload);
+    if (!ok) {
+      canvas.replaceWith(document.createTextNode(t('qrFail')));
+    }
+  }
+
+  /* ── บันทึกสลิปเป็นรูป ─────────────────────────────────── */
+  function saveSlipAsImage() {
+    var c = calc();
+    if (!c.n) return;
+    var payer = null;
+    S.people.forEach(function (p) { if (p.id === S.payerId) payer = p; });
+
+    document.fonts.ready.then(function () {
+      var W = 480, PAD = 28;
+      var mono = "'IBM Plex Mono',monospace", disp = "'Bai Jamjuree',sans-serif", body = "'IBM Plex Sans Thai',sans-serif";
+      var lines = []; // {type, ...}
+      lines.push({ t:'title' }, { t:'meta' }, { t:'gap', h:10 }, { t:'grandbox' }, { t:'gap', h:14 }, { t:'rule' }, { t:'gap', h:12 });
+      lines.push({ t:'row', l:t('foodTotal'), v:c.subtotal });
+      if (c.discount > 0) lines.push({ t:'row', l:t('discountRow'), v:-c.discount, good:true });
+      if (c.service > 0) lines.push({ t:'row', l:t('serviceRow'), v:c.service });
+      if (c.vat > 0) lines.push({ t:'row', l:t('vatRow'), v:c.vat });
+      if (c.delivery > 0) lines.push({ t:'row', l:t('deliveryRow'), v:c.delivery });
+      lines.push({ t:'gap', h:8 }, { t:'dash' }, { t:'gap', h:14 });
+      lines.push({ t:'label', s:t('canvasEachPays') });
+      c.shares.forEach(function (s) {
+        lines.push({ t:'person', s:s, isPayer: s.id === S.payerId });
+      });
+      if (payer) {
+        var si = settleInfo(c);
+        if (si.others.length) {
+          lines.push({ t:'gap', h:6 }, {
+            t:'stamp', payer:payer,
+            amt: si.complete ? si.owedTotal : (si.paidCount > 0 ? si.owedLeft : si.owedTotal),
+            label: (si.complete ? t('stampComplete') : (si.paidCount > 0 ? t('stampLeft') : t('stampFresh'))) + ' ',
+            good: si.complete
+          });
+        }
+      }
+      lines.push({ t:'gap', h:16 });
+
+      var H = PAD * 2 + 18; // header nudge
+      lines.forEach(function (ln) {
+        if (ln.t === 'title') H += 26;
+        else if (ln.t === 'meta') H += 18;
+        else if (ln.t === 'grandbox') H += 66;
+        else if (ln.t === 'rule' || ln.t === 'dash') H += 1;
+        else if (ln.t === 'row') H += 22;
+        else if (ln.t === 'label') H += 20;
+        else if (ln.t === 'person') H += 26;
+        else if (ln.t === 'stamp') H += 50;
+        else if (ln.t === 'gap') H += ln.h;
+      });
+
+      var dpr = Math.max(2, window.devicePixelRatio || 1);
+      var cvs = document.createElement('canvas');
+      cvs.width = W * dpr; cvs.height = H * dpr;
+      var ctx = cvs.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      ctx.fillStyle = '#1A1713';
+      ctx.fillRect(0, 0, W, H);
+      // perforated top / bottom edge
+      ctx.fillStyle = '#12100D';
+      for (var bx = 7; bx < W; bx += 14) {
+        ctx.beginPath(); ctx.arc(bx, 0, 5.5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(bx, H, 5.5, 0, Math.PI * 2); ctx.fill();
+      }
+
+      var y = PAD;
+      var cx = W / 2;
+      function center(txt, font, color, dy) {
+        ctx.font = font; ctx.fillStyle = color; ctx.textAlign = 'center';
+        ctx.fillText(txt, cx, y + dy); 
+      }
+      function rowLine(label, val, good) {
+        ctx.textAlign = 'left'; ctx.font = '13px ' + body; ctx.fillStyle = '#9C9184';
+        ctx.fillText(label, PAD, y + 15);
+        ctx.textAlign = 'right'; ctx.font = '13px ' + mono; ctx.fillStyle = good ? '#6FB3A0' : '#EFE7DA';
+        ctx.fillText((val < 0 ? '−' : '') + '฿' + money(Math.abs(val)), W - PAD, y + 15);
+      }
+
+      lines.forEach(function (ln) {
+        if (ln.t === 'title') {
+          center(S.billName || t('canvasTitleFallback'), "600 19px " + disp, '#EFE7DA', 18);
+          y += 26;
+        } else if (ln.t === 'meta') {
+          var meta = fmtDate(new Date()) + ' · ' + c.n + t('peopleSuffix');
+          center(meta, '11px ' + mono, '#6E6559', 12);
+          y += 18;
+        } else if (ln.t === 'grandbox') {
+          ctx.fillStyle = '#211D16';
+          roundRect(ctx, PAD, y, W - PAD * 2, 58, 10); ctx.fill();
+          center(t('grandTotal'), '11px ' + body, '#9C9184', 22);
+          center('฿' + money(c.grand), "600 27px " + mono, '#E8B04B', 48);
+          y += 66;
+        } else if (ln.t === 'rule') {
+          ctx.strokeStyle = '#332D24'; ctx.beginPath(); ctx.moveTo(PAD, y); ctx.lineTo(W - PAD, y); ctx.stroke();
+          y += 1;
+        } else if (ln.t === 'dash') {
+          ctx.strokeStyle = '#332D24'; ctx.setLineDash([2, 3]);
+          ctx.beginPath(); ctx.moveTo(PAD, y); ctx.lineTo(W - PAD, y); ctx.stroke();
+          ctx.setLineDash([]);
+          y += 1;
+        } else if (ln.t === 'row') {
+          rowLine(ln.l, ln.v, ln.good); y += 22;
+        } else if (ln.t === 'label') {
+          ctx.textAlign = 'left'; ctx.font = '10.5px ' + mono; ctx.fillStyle = '#6E6559';
+          ctx.fillText(ln.s, PAD, y + 10);
+          y += 20;
+        } else if (ln.t === 'person') {
+          var s = ln.s, paid = S.paid[s.id] && !ln.isPayer;
+          ctx.textAlign = 'left'; ctx.font = '600 14px ' + body;
+          ctx.fillStyle = paid ? '#6E6559' : '#EFE7DA';
+          var nm = s.name + (ln.isPayer ? t('canvasPayerSuffix') : paid ? t('canvasPaidSuffix') : '');
+          ctx.fillText(nm, PAD, y + 16);
+          ctx.textAlign = 'right'; ctx.font = "600 15px " + mono;
+          ctx.fillStyle = paid ? '#6E6559' : '#EFE7DA';
+          ctx.fillText('฿' + money(s.rounded), W - PAD, y + 16);
+          y += 26;
+        } else if (ln.t === 'stamp') {
+          ctx.strokeStyle = ln.good ? '#3E5B4F' : '#4A4033'; ctx.setLineDash(ln.good ? [] : [3, 3]);
+          if (ln.good) { ctx.fillStyle = '#1A2420'; roundRect(ctx, PAD, y, W - PAD * 2, 42, 9); ctx.fill(); }
+          roundRectStroke(ctx, PAD, y, W - PAD * 2, 42, 9); ctx.setLineDash([]);
+          ctx.textAlign = 'center'; ctx.font = '11px ' + body; ctx.fillStyle = '#6E6559';
+          ctx.fillText(ln.label + ln.payer.name, cx, y + 18);
+          ctx.font = "600 17px " + mono; ctx.fillStyle = ln.good ? '#6FB3A0' : '#E8B04B';
+          ctx.fillText('฿' + money(ln.amt), cx, y + 36);
+          y += 50;
+        } else if (ln.t === 'gap') { y += ln.h; }
+      });
+
+      cvs.toBlob(function (blob) {
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = (S.billName || 'split-bill').replace(/[^\u0E00-\u0E7Fa-zA-Z0-9-_]+/g, '-') + '.png';
+        document.body.appendChild(a); a.click(); a.remove();
+      }, 'image/png');
+    });
+  }
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function roundRectStroke(ctx, x, y, w, h, r) { roundRect(ctx, x, y, w, h, r); ctx.stroke(); }
+
+  /* ── ตัวจับเหตุการณ์ ───────────────────────────────────── */
+  document.getElementById('app').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-act]');
+    if (!btn) return;
+    var act = btn.getAttribute('data-act');
+
+    if (act === 'add-person') addPerson($('#newPerson').value);
+    else if (act === 'del-person') delPerson(btn.getAttribute('data-pid'));
+    else if (act === 'edit-person') { UI.editPerson = btn.getAttribute('data-pid'); renderChips(); }
+    else if (act === 'add-item') addItem();
+    else if (act === 'del-item') {
+      S.items = S.items.filter(function (it) { return it.id !== btn.getAttribute('data-id'); });
+      renderItems(); refresh();
+    }
+    else if (act === 'toggle-share') {
+      var id = btn.getAttribute('data-id'), pid = btn.getAttribute('data-pid');
+      S.items.forEach(function (it) {
+        if (it.id !== id) return;
+        var all = S.people.map(function (p) { return p.id; });
+        var cur = it.sharedBy.length ? it.sharedBy.slice() : all.slice();
+        var i = cur.indexOf(pid);
+        if (i > -1) cur.splice(i, 1); else cur.push(pid);
+        it.sharedBy = cur.length === all.length ? [] : cur;
+      });
+      replaceItem(id); refresh();
+    }
+    else if (act === 'share-all') {
+      var iid = btn.getAttribute('data-id');
+      S.items.forEach(function (it) { if (it.id === iid) it.sharedBy = []; });
+      replaceItem(iid); refresh();
+    }
+    else if (act === 'set') {
+      S[btn.getAttribute('data-k')] = btn.getAttribute('data-v');
+      renderCharges(); refresh();
+    }
+    else if (act === 'set-payer') { S.payerId = btn.getAttribute('data-pid'); renderCharges(); refresh(); }
+    else if (act === 'person-line') {
+      var p = btn.getAttribute('data-pid');
+      UI.openPerson = UI.openPerson === p ? null : p;
+      refresh();
+    }
+    else if (act === 'copy') doCopy(btn.getAttribute('data-detail') === '1');
+    else if (act === 'tab') { UI.tab = btn.getAttribute('data-tab'); applyTab(); window.scrollTo(0, 0); }
+    else if (act === 'dock') { UI.tab = UI.tab === 'bill' ? 'sum' : 'bill'; applyTab(); window.scrollTo(0, 0); }
+    else if (act === 'demo') loadState(DEMO);
+    else if (act === 'reset') loadState(BLANK);
+    else if (act === 'close-modal') closeModal();
+    else if (act === 'toggle-paid') {
+      var pid2 = btn.getAttribute('data-pid');
+      S.paid[pid2] = !S.paid[pid2];
+      refresh();
+    }
+    else if (act === 'open-xtab') openModal(buildXTabHTML(), { wide:true });
+    else if (act === 'open-history') openModal(buildHistoryHTML(), { wide:false });
+    else if (act === 'save-history') saveCurrentToHistory();
+    else if (act === 'load-history') loadFromHistory(btn.getAttribute('data-hid'));
+    else if (act === 'del-history') delFromHistory(btn.getAttribute('data-hid'));
+    else if (act === 'show-qr') showQrModal(btn.getAttribute('data-pid'));
+    else if (act === 'save-image') saveSlipAsImage();
+    else if (act === 'set-lang') setLang(btn.getAttribute('data-lang'));
+  });
+
+  document.getElementById('app').addEventListener('input', function (e) {
+    var el = e.target, f = el.getAttribute('data-f');
+    if (!f) return;
+
+    if (f === 'billName') { S.billName = el.value; refresh(); return; }
+    if (f === 'itemName' || f === 'itemQty' || f === 'itemPrice') {
+      var id = el.getAttribute('data-id');
+      S.items.forEach(function (it) {
+        if (it.id !== id) return;
+        if (f === 'itemName') it.name = el.value;
+        if (f === 'itemQty') it.qty = el.value;
+        if (f === 'itemPrice') it.price = el.value;
+        var total = num(it.price) * (num(it.qty) || 1);
+        var tEl = document.querySelector('[data-total="' + id + '"]');
+        if (tEl) tEl.textContent = '฿' + money(total);
+        var n = it.sharedBy.length || S.people.length;
+        var pEl = document.querySelector('[data-perhead="' + id + '"]');
+        if (pEl) pEl.textContent = (n && total > 0) ? t('perHead') + money(total / n) : '';
+      });
+      refresh();
+      return;
+    }
+    if (f === 'promptpayId') {
+      S.promptpayId = el.value;
+      var d = digitsOnly(S.promptpayId);
+      var bad = d.length > 0 && d.length !== 10 && d.length !== 13;
+      var note = el.parentElement.querySelector('.field-note');
+      if (note) {
+        note.classList.toggle('bad', bad);
+        note.textContent = bad ? t('ppidBad') : t('ppidOk');
+      }
+      refresh();
+      return;
+    }
+    if (f in S) {
+      S[f] = el.value;
+      if (f === 'deliveryVal') renderCharges();
+      refresh();
+    }
+  });
+
+  document.getElementById('app').addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter') return;
+    if (e.target.id === 'newPerson') { e.preventDefault(); addPerson(e.target.value); }
+    else if (e.target.hasAttribute('data-edit')) { e.preventDefault(); e.target.blur(); }
+  });
+
+  document.getElementById('app').addEventListener('focusout', function (e) {
+    if (e.target.hasAttribute('data-edit')) commitEdit(e.target);
+  });
+
+  document.getElementById('modal').addEventListener('click', function (e) {
+    if (e.target.id === 'modal') e.target.hidden = true;
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') $('#modal').hidden = true;
+  });
+
+  window.addEventListener('resize', applyTab);
+
+  /* ── เริ่มทำงาน ────────────────────────────────────────── */
+  load();
+  renderAll();
+})();
+</script>
+</body>
+</html>
